@@ -1,0 +1,96 @@
+# Lessons Learned — Children's Storybook Video Skill Blueprint
+
+Running log of practical lessons discovered while building *Under the Banyan, Between the Trees*, to be distilled into a reusable Antigravity skill (`SKILL.md`).
+
+---
+
+## 1. Visual & Continuity Rules
+1. **Split Reference Sheets by Cast Group (Prevent Photobombing):**
+   - Never combine unrelated cast groups (e.g., parents + schoolteachers) on one reference sheet. Image models will accidentally pull extra characters from the sheet into scenes where they don't belong (e.g., Aai & Baba appearing on Anandi's school mat).
+   - **Rule:** Generate/store separate reference sheets per group (`ref_children.jpg`, `ref_parents.jpg`, `ref_teachers.jpg`, plus individual setting sheets), AND keep setting reference sheets **completely free of temporary scene props** (like picnic mats or tiffin boxes), otherwise those props will photobomb later harvest/walk scenes in that setting!
+2. **Chain Continuity from a Master Shot per Location/Time Block:**
+   - When multiple consecutive scenes take place in the same location and time (e.g., Scenes 5–9 under the banyan tree, or Scenes 13–17 on the evening veranda), passing only the empty setting reference causes later shots to drop background groups or rearrange the space (e.g., Scene 6 dropping Teacher Kulkarni and Group 1).
+   - **Rule:** First generate and approve one **master establishing shot** for the location/time block (e.g., `scene_05.jpg`, `scene_13.jpg`), then pass that **master scene image itself** as the primary visual anchor for all follow-up shots in that same location/time!
+3. **Explicit Architectural & Eye-Level Scale Anchors:**
+   - Compositing children onto a wide-angle outdoor reference can shrink background buildings to dollhouse scale.
+   - **Rule:** Explicitly specify **eye-level camera perspective** and **concrete height anchors** in prompts (e.g., *"7-foot wooden doorways towering well above 8-year-old Anandi; waist-to-chest stone wall; 25-foot mature chikoo trees where seated adults reach only the lower third of the trunk; indoor rooms anchored with a 7-foot wooden door and adult cupboard with floor bedding occupying only the center 40% of the floor"*).
+4. **Watch for Literal Props vs. Drawn Props:**
+   - When a prompt says "sketching round brown chikoos on their slates," specify *"drawn in white chalk lines on the black slate (NOT real 3D fruit sitting on the slate)"*.
+5. **Prevent Character Duplication When Moving a Character in Continuity-Chained Edits:**
+   - When chaining from a prior scene image (`scene_05.jpg` → `scene_09.jpg` or `scene_15.jpg` → `scene_17.jpg`) and asking a character to move to a new spot, image-to-image models often keep a clone of the character in their original spot (e.g., two Kuntis or two Babas).
+   - **Rule:** Explicitly state exact cast count (e.g., *"EXACTLY THREE PEOPLE ONLY — ONLY ONE Baba"*) and explicitly instruct the model to remove the character from their old position, AND always visually inspect every generated frame before rendering.
+6. **Lock Character-to-Background Scale Across Chained Shots:**
+   - Telling a continuity-chained edit to *"shift slightly closer"* often enlarges the characters while keeping the background pillars/trees the exact same size (breaking perspective consistency).
+   - **Rule:** Explicitly specify *"KEEP EXACT SAME CAMERA DISTANCE AND CHARACTER SCALE AS the anchor scene"* (and specify adult-vs-child height ratios, e.g., *"8-year-old reaches only to Aai's waist/chest"*).
+7. **Check Character Eye-Lines & Blocking in Dialogue Sequences:**
+   - If a character starts an establishing shot turned away from another character (e.g., Aai facing right toward Baba with her back to Anandi on the left), chaining subsequent dialogue shots keeps her back turned awkwardly!
+   - **Rule:** Explicitly direct character facing/eye-lines in dialogue beats (e.g., *"BOTH Aai AND Baba turn LEFT to face Anandi directly"*) and verify eye-lines during visual inspection.
+8. **Avoid Awkward Poses & Cross-Frame Reaching (Give Natural Seating):**
+   - Prompting *"leaning forward with hands on knees"* or *"reaching across to trace dots behind the lantern"* causes awkward hovering squats and stretched/distorted arms.
+   - **Rule:** Anchor seated characters on concrete furniture/props (e.g., *"seated comfortably on a low wooden veranda stool"*) and keep hand gestures natural and close to the body rather than stretching past foreground objects.
+9. **Dynamic Shot Variety (Wide Establish → Action Turns → Close-Ups → Imagination Cutaways):**
+   - Holding the exact same wide establishing shot across 4–5 consecutive scenes makes a storybook video feel static and hides expressive comedy/story beats.
+   - **Rule:** Use classic cinema coverage while preserving continuity:
+     1. **Establish Wide** (show full spatial layout & all groups/teachers once).
+     2. **Track Action & Head-Turns Beat-by-Beat** (split rapid back-and-forth moments—e.g., teacher facing Group A → turning to interruption in Group B → snapping left → whipping back right).
+     3. **Cut to Expressive Close-Ups** for emotional/comedic reactions (e.g., confused toddlers staring at slates; classmates drawing chalk chikoos while Bindi giggles; close-up of twig drawing 5×6 dots in the dust).
+     4. **Use Imagination Cutaways** whenever characters describe or picture something off-screen (e.g., neat 5×6 orchard rows, cheeky bats & squirrels eying ripe fruit, 8 pickers filling 120 baskets) instead of tiny thought bubbles over a static wide shot!
+     5. **Return Wide** to resolve the scene. Keep each visual on screen ~6–14 seconds max.
+10. **Render Educational Math / Numbers as Crisp Programmatic Overlays:**
+    - When a children's story teaches numbers, equations, or spelling, do not rely on generative image models to render legible text in dirt or chalkboards. Instead, overlay a themed programmatic badge (e.g., a wooden-framed chalkboard *pati* slate card drawn with Pillow) timed cleanly to each equation in the narration (`5 rows × 6 trees = 30 trees`, `30 × 4 = 120`, `8 × 15 = 120`).
+
+---
+
+## 2. File Size, Video Format & Performance
+5. **Keep Reviewable Images Under 2 MB (~500–750 KB):**
+   - Raw `2K` outputs from `gemini-nano-banana-2.1` (~3.4 MB) can exceed remote IDE viewer proxy limits (`2097152 bytes` / 2 MB).
+   - **Rule:** Automatically resize/compress saved scene JPEGs to `1920x1080`, quality `88`, `optimize=True` (~550–750 KB) on write so every image opens instantaneously.
+6. **Default to 720p (`1280x720`, 24 fps) + Use 2-Pass VBR (Never Tight Single-Pass VBV Caps!) for `< 20 MB` Copies:**
+   - Never use tight single-pass `-maxrate` / `-bufsize` VBV rate caps (e.g., `-maxrate 280k -bufsize 600k`) to squeeze under 20 MB—tiny VBV buffers starve scene-change keyframes (I-frames), causing every scene to open blurry for 1–2 seconds before sharpening!
+   - **Rule:** Use **true 2-pass VBR** (`-b:v 325k -pass 1` then `-pass 2 -tune animation -qcomp 0.85 -rc-lookahead 60`, with **no tight `-maxrate`/`-bufsize` choke**, plus `-b:a 64k` AAC) so `x264` pours bits into scene-start keyframes (sharp from Frame 1!) while saving bits during slow low-motion drift, landing cleanly around ~18.5 MB.
+7. **Self-Contained Local Media Stack (Zero `sudo` Required):**
+   - `pip3 install --user imageio-ffmpeg Pillow numpy google-genai` gives a bundled `ffmpeg` binary plus image/audio/API tooling with zero root permissions.
+8. **Avoid Giant 18-Input `xfade` Chains in `ffmpeg`:**
+   - Chaining 17 `xfade` filters in one `ffmpeg` command decodes all 18 clips simultaneously and can stall for several minutes. Instead, apply a smooth `0.35s` fade-in/out per scene during per-scene render, then stitch with `ffmpeg -f concat -c copy` + stream-copy video while mixing BGM (~2 seconds total!).
+9. **NEVER Use `ffmpeg zoompan` for Slow Ken Burns Motion (Causes Severe Shaking!):**
+   - `ffmpeg`'s `zoompan` filter rounds `x`/`y` crop coordinates to integer pixels on each frame, causing ugly stair-step shaking/jitter on slow zooms and pans.
+   - **Rule:** Use **true floating-point sub-pixel affine interpolation** (`PIL.Image.transform(..., Image.Transform.AFFINE, resample=Image.Resampling.BICUBIC)` piped to `ffmpeg`) with gentle `1.00 → 1.05` motion for silky-smooth, zero-jitter camera drift—or use rock-steady static pages with gentle fades.
+
+---
+
+## 3. Audio, Pacing & Narration Rules
+8. **Natural Speaking Pace & Silence Trimming:**
+   - Never slow neural TTS down (`-6%` / `-8%`) or apply large synthetic pitch shifts (`±10–18 Hz`)—it sounds sluggish and robotic.
+   - If using `edge-tts` (`en-IN-NeerjaExpressiveNeural`), note its slow ~120 wpm base speed and ~0.5s built-in sentence padding; trim dead silence (`silenceremove`) and apply pitch-preserving `atempo=1.22`.
+   - For studio-grade Indian-English storytelling & character acting, prefer **`gemini-3.8-flash-tts`** with `speech_metadata` style/pace cues (~$0.15 for a 5-minute story).
+   - **Always set `"language": "en-IN"` explicitly inside `speech_config`** (do not rely on `style` text alone—otherwise voices like `Zephyr` fall back to `en-US`!).
+   - **Auto-Calibrate Per-Line WPM (Never Apply a Blind Constant Multiplier to Generative TTS!):** LLM-based TTS (`gemini-3.8-flash-tts`) naturally varies from ~95 WPM (poetic intros/whispers) to ~290 WPM (if prompted with *"fast pace"*). Never put *"fast pace"* in character prompts; instead, measure each generated line's actual WPM after trimming leading/trailing/mid-line dead silence and apply `atempo = clamp(158 / raw_wpm, 0.85, 1.22)` so every single line lands smoothly in a consistent `150–165 WPM` storytelling band!
+9. **Natural Conversational Pauses Between Speakers:**
+   - Too-short gaps (`0.22s`) between speakers sound clipped and unnatural. Use **`0.60s–0.70s`** between different speakers, **`0.45s`** scene lead-in, and **`0.70s`** scene tail.
+10. **Word-Count to Runtime Check Early:**
+    - ~850–900 words of story ≈ **4.5–5.0 minutes** at brisk natural storytelling speed (~175–185 wpm) with 0.6s scene crossfades.
+11. **Clean Speech-Over-Music Mixing (Sidechain Ducking + Vocal-Pocket EQ):**
+    - Keep background music low (`volume=0.16`), carve a gentle `-3.5 dB` dip around `2.2 kHz` on the BGM (`equalizer=f=2200:t=q:w=1.2:g=-3.5`) so plucked instruments (sitar/santoor) don't clash with vocal clarity, and apply `sidechaincompress` triggered by the narration so music naturally swells in pauses and dips smoothly whenever anyone speaks.
+
+---
+
+## 4. Workflow, Cost & Tooling Guardrails
+11. **Use a Frontier Reasoning Model for Phase 1 Storyboarding & Shot Breakdown (Never Lightweight/Hydrogen):**
+    - Lightweight models produce sparse 1-shot-per-paragraph storyboards that miss rapid dialogue turns, comedic reaction shots, imagination cutaways, spatial eye-lines, and on-screen educational math/text cues—causing expensive downstream rework.
+    - **Rule:** Phase 1 (*Story Analysis, Production Bible, Spatial Blocking & Multi-Shot Storyboard*) **MUST** be executed by a frontier reasoning model (e.g., Pro / Carbon tier). If the active conversation is running on a lighter model, either delegate Phase 1 via `invoke_subagent(..., Model="pro")` or recommend switching to a frontier reasoning model before generating any images.
+12. **Principled Override + User-Verified Skill Self-Update Protocol:**
+    - Separate skill guidance into **Hard Technical Invariants** (platform/encoding constraints like `< 1 MB` preview JPEGs, sub-pixel `Pillow AFFINE`, 2-pass VBR without tight VBV choke, per-line WPM normalization) vs. **Overridable Creative/Workflow Heuristics**.
+    - Explicitly empower frontier models to **override** any creative or workflow heuristic when they reason out a demonstrably better solution for a specific story—stating briefly what they are overriding and why.
+    - **Mandatory Evolution Loop:** Whenever an override or new technique is **verified by the user** as superior (even in a separate future conversation), the agent **MUST** immediately update `SKILL.md` and `references/lessons-learned.md`—and commit/push the update if stored in a cloud Git repository—so all future conversations inherit the improvement.
+13. **Cloud Portability for Remote Conversations (`.agents/skills/` in a Cloud Git Repo):**
+    - Machine-local `~/.gemini/config/` does not automatically follow users into fresh remote/cloud sandboxes.
+    - **Rule:** Store the skill in a **cloud Git repository** (e.g., GitHub) at `.agents/skills/storybook-cartoon/SKILL.md` (with `references/` and `scripts/`). Any remote/cloud conversation that clones or opens that repo automatically discovers the skill via Antigravity's native `.agents/skills/` workspace discovery AND can `git commit && git push` verified skill updates straight back to the cloud.
+14. **Ask Upfront: Illustrated Storybook (< \$1) vs. Hybrid Animated Clips (~\$5+):**
+    - Pure illustrated storybook (`gemini-nano-banana-2.1` + `gemini-3.8-flash-tts` + `lyria-3.5` + local `ffmpeg` sub-pixel drift) costs **~\$1–\$2** for a 5–6 minute video.
+    - Adding AI video clips (`gemini-omni-1.2-flash`) costs ~\$0.07/sec (~\$4+ for 60s of clips). Default to offering the low-cost illustrated path first unless the user explicitly wants animated clips.
+15. **Prefer Direct API Over Cross-OS Browser Automation:**
+    - When the workspace runs on Linux and Chrome runs on Windows, browser file uploads (`browser_sandbox/uploads`) cannot see Linux files. Using the Gemini API directly on the workspace OS is faster, cleaner, and completely avoids cross-OS upload friction.
+16. **Batch with Human Review Gates:**
+    - Always review **References → Batch 1 (first 5 scenes) → Remaining Scenes → Audio Audition → Final Video** so visual continuity or pacing issues are caught before generating the entire set.
+17. **Billing Safety Instructions for Users:**
+    - Guide users to Google AI Studio **Prepay** with **Auto-Reload OFF** and a **Project Monthly Spend Cap** (e.g., \$8 when using Google AI Pro's \$10/month included credits) so surprise charges are impossible.
