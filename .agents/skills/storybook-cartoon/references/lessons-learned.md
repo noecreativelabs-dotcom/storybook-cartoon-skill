@@ -38,6 +38,9 @@ Running log of practical lessons discovered while building *Under the Banyan, Be
      5. **Return Wide** to resolve the scene. Keep each visual on screen ~6–14 seconds max.
 10. **Render Educational Math / Numbers as Crisp Programmatic Overlays:**
     - When a children's story teaches numbers, equations, or spelling, do not rely on generative image models to render legible text in dirt or chalkboards. Instead, overlay a themed programmatic badge (e.g., a wooden-framed chalkboard *pati* slate card drawn with Pillow) timed cleanly to each equation in the narration (`5 rows × 6 trees = 30 trees`, `30 × 4 = 120`, `8 × 15 = 120`).
+11. **Content-Aware Non-Occluding Caption & Math Badge Placement:**
+    - Never hardcode captions at the bottom of every frame (bottom captions cover floor mats, slates, dust-dot grids, and food).
+    - Do not rely solely on RGB skin-tone thresholds in warm-ochre storybooks (terracotta roof tiles and earthen mud floors match warm skin RGB). Instead, perform a multimodal semantic zone pass (`scripts/smart_layout.py` + cached `assets/scenes/layout_zones.json`) per subshot: default captions to `top_center` over sky/canopy/rafters, automatically drop captions to `bottom_center` when character heads (`scene_12c`), opening titles (`scene_01`), or upper dream clouds (`scene_18`) occupy the top, use compact corner zones (`top_left` / `top_right`) when both top-center and bottom-center carry focal art (`scene_15a`, `scene_16`, `scene_16b`, `scene_17a`), exchange math chalkboard badges into non-overlapping bottom or open-sky zones, and split subtitle/badge intervals cleanly across subshot cuts.
 
 ---
 
@@ -90,6 +93,7 @@ Running log of practical lessons discovered while building *Under the Banyan, Be
     - Adding AI video clips (`gemini-omni-1.2-flash`) costs ~\$0.07/sec (~\$4+ for 60s of clips). Default to offering the low-cost illustrated path first unless the user explicitly wants animated clips.
 15. **Prefer Direct API Over Cross-OS Browser Automation:**
     - When the workspace runs on Linux and Chrome runs on Windows, browser file uploads (`browser_sandbox/uploads`) cannot see Linux files. Using the Gemini API directly on the workspace OS is faster, cleaner, and completely avoids cross-OS upload friction.
+    - Even in cloud conversations, direct `google-genai` API calls (`gemini-nano-banana-2.1`) remain preferable to browser UIs like Google Flow because exact multi-image reference chaining, reproducible prompt scripts, automatic `< 1 MB` compression, and zero login/UI/anti-bot friction outweigh the minimal ~\$2 total API cost.
 16. **Batch with Human Review Gates:**
     - Always review **References → Batch 1 (first 5 scenes) → Remaining Scenes → Audio Audition → Final Video** so visual continuity or pacing issues are caught before generating the entire set.
 17. **Billing Safety Instructions for Users:**

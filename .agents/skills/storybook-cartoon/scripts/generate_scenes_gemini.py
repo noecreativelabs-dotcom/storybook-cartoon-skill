@@ -199,14 +199,24 @@ SCENE_SPECS = {
             "work cheerfully down the neat tree rows, plucking SMALL realistic 2.5-inch egg-sized brown chikoos from branches and ladders and filling neat stacks of woven bamboo harvest baskets (dozens of small chikoos per basket)."
         ),
     },
-    "scene_18": {
-        "refs": ["ref:ref_four_sisters.jpg", "ref:ref_evening_veranda.jpg"],
+    "scene_18a": {
+        "refs": ["scene:scene_14.jpg", "scene:scene_17.jpg"],
         "prompt": (
-            "Wide interior storybook illustration of a SPACIOUS 14-foot-wide 1960s coastal Maharashtrian village bedroom at night, bathed in soft silver-blue moonlight and warm gentle glow from a small kerosene lantern. "
-            "CRITICAL HUMAN-TO-ROOM SCALE ANCHORS: Include a full-height 7-foot wooden bedroom door on the left wall and a tall adult-sized wooden clothes cupboard (almari) against the right wall so the room's true large human scale is unmistakable! Do NOT draw any tiny rolled-up mats! "
-            "High up on the tall back plaster wall (~4.5 feet above the floor, with a huge expanse of plaster wall below the sill), an open wooden-shuttered window reveals moonlit chikoo trees swaying outside. "
-            "In the center of the spacious floor (occupying ONLY the middle 40% of the room floor, with wide open floor space on both sides), four SMALL, realistically proportioned young girls from ref_four_sisters.jpg sleep comfortably huddled together and smiling peacefully on a cotton floor mattress (gadi) with a colorful patchwork quilt: "
-            "8-year-old Anandi (~4 ft long, mustard outfit, red-ribbon braid) with her tiny wooden slate tucked beside her pillow, 6-year-old Bindi (sky-blue frock), 4-year-old Chinti (coral frock), and tiny 2-year-old toddler Kunti (green frock)."
+            "CONTINUATION OF THE EXACT LANTERN-LIT EVENING VERANDA SCENE IN scene_14.jpg AND scene_17.jpg: "
+            "Warm, intimate medium veranda shot focusing on the loving exchange between Aai and 8-year-old Anandi. "
+            "EXACTLY THREE PEOPLE TOTAL (NO duplicates!): "
+            "On the center-right, Aai (rust-orange cotton sari, jasmine flowers in hairbun) leans forward warmly facing LEFT directly toward Anandi, gesturing gently and lovingly as she tells Anandi to listen closely under the banyan tree tomorrow (with Baba smiling proudly beside her on his low wooden stool on the right). "
+            "On the left in the golden kerosene lantern glow, 8-year-old Anandi (mustard-yellow parkar-polka, red-ribbon braid) holds her wooden slate (showing neat white-chalk multiplication `5 x 6 = 30`) close to her chest, looking up at Aai and GRINNING EAR-TO-EAR WITH RADIANT JOY AND PRIDE! "
+            "Keep the dark wooden veranda roof rafters across the top 16% clean and unobstructed."
+        ),
+    },
+    "scene_18": {
+        "refs": ["scene:scene_18_nodream.jpg", "scene:scene_05.jpg"],
+        "prompt": (
+            "KEEP THE EXACT SPACIOUS MOONLIT BEDROOM, 7-FOOT WOODEN DOOR ON THE LEFT, TALL WOODEN ALMARI CUPBOARD ON THE RIGHT, KEROSENE LANTERN, AND THE FOUR SMALL SLEEPING SISTERS HUDDLED PEACEFULLY UNDER THEIR PATCHWORK QUILT WITH ANANDI'S SLATE BESIDE HER PILLOW FROM scene_18_nodream.jpg "
+            "(EXACTLY FOUR SLEEPING GIRLS ON THE MATTRESS—do NOT duplicate or resize any girl, and keep the empty earthen floor strip across the bottom 15% clean and unobstructed!). "
+            "NEW DREAM ADDITION: Floating softly in the upper half of the dark bedroom air above the four sleeping sisters (with tiny delicate glowing watercolor dream-bubble wisps rising gently from all four sleeping girls up into one shared dream cloud), "
+            "paint a soft, luminous golden-lit watercolor dream-cloud vision showing their cheerful open-air school beneath the giant hanging-root banyan tree framed by lush green chikoo branches heavy with clusters of small round brown chikoos!"
         ),
     },
 }

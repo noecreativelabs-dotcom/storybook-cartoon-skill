@@ -55,7 +55,7 @@ This skill is a **living document** designed to improve across conversations (in
 2. **Self-Contained Zero-`sudo` Media Stack & API Key Hygiene:**
    - Install user-local dependencies if missing: `pip3 install --user google-genai imageio-ffmpeg Pillow numpy`. Use `imageio_ffmpeg.get_ffmpeg_exe()` when `ffmpeg` is not on system `PATH`.
    - Store `GEMINI_API_KEY` in `.env` (`chmod 600`) and ensure `.env` is listed in `.gitignore` before any `git` operation. Never echo the raw key.
-   - Prefer direct Linux/workspace Python SDK execution over cross-OS browser automation tools when generating media.
+   - Prefer direct Linux/workspace Python SDK execution over cross-OS browser automation tools when generating media. Even in cloud conversations, direct `google-genai` API calls (`gemini-nano-banana-2.1`) remain preferable to browser UIs like Google Flow because exact multi-image reference chaining, reproducible prompt scripts, automatic `< 1 MB` compression, and zero login/UI/anti-bot friction outweigh the minimal ~\$2 API cost (users can still drop manually created Flow images into `assets/scenes/` anytime).
 
 ---
 
@@ -117,7 +117,8 @@ Follow [scripts/render_storybook.py](./scripts/render_storybook.py):
 
 1. **Zero-Jitter Sub-Pixel Camera Drift (`Tier 1 Invariant`):**
    - Render each scene at `1280x720`, `24 fps` in parallel worker processes using floating-point `PIL.Image.transform((1280, 720), Image.Transform.AFFINE, ..., resample=Image.Resampling.BICUBIC)` piped as raw RGB24 frames into `ffmpeg`. Never use `ffmpeg zoompan`.
-   - Composite readable bottom read-along captions, opening title card, sub-shot cross-dissolves (`Image.blend` over ~0.35s), and programmatic math/educational overlays directly in the Pillow frame loop.
+   - Composite non-occluding read-along captions, opening title card, sub-shot cross-dissolves (`Image.blend` over ~0.35s), and programmatic math/educational overlays directly in the Pillow frame loop.
+   - **Per-Subshot Non-Occluding Overlay Placement ([scripts/smart_layout.py](./scripts/smart_layout.py) + `layout_zones.json`):** Use a multimodal semantic zone pass (with offline CV fallback) per subshot rather than hardcoding bottom captions: default captions to `top_center` over sky/canopy/rafters, automatically drop captions to `bottom_center` when character heads, opening titles, or upper dream clouds occupy the top, exchange math chalkboard badges into non-overlapping bottom or open-sky zones, and split subtitle/badge intervals cleanly across subshot cuts.
    - Apply `0.30s` video/audio fade-in and fade-out per scene, then stitch all scenes instantaneously via `ffmpeg -f concat -safe 0 -c copy`.
 2. **Deliver Both HQ Master & Crisp `< 20 MB` Shareable MP4 (`Tier 1 Invariant`):**
    - **Never** use tight single-pass VBV caps (`-maxrate 280k -bufsize 600k`) to hit `< 20 MB`—that starves scene-change keyframes (I-frames) and makes every scene start blurry for 1–2 seconds!
