@@ -98,3 +98,37 @@ Running log of practical lessons discovered while building *Under the Banyan, Be
     - Always review **References → Batch 1 (first 5 scenes) → Remaining Scenes → Audio Audition → Final Video** so visual continuity or pacing issues are caught before generating the entire set.
 17. **Billing Safety Instructions for Users:**
     - Guide users to Google AI Studio **Prepay** with **Auto-Reload OFF** and a **Project Monthly Spend Cap** (e.g., \$8 when using Google AI Pro's \$10/month included credits) so surprise charges are impossible.
+
+---
+
+## 5. Additional Lessons — Printable Picture Books, Musical Carols & Solo-Turn Audio (*The Twelve Days of Christmas Math Adventure*)
+
+18. **Solo Per-Turn TTS (`Tier 1 Invariant` — Never Use Multi-Turn Silence-Gap Batch Splitting or `<short pause>` Markup):**
+    - Batching multiple dialogue turns from the same speaker into one `gemini-3.8-flash-tts` call separated by `<short pause>` and slicing via silence-gap DP (`split_batch_dp`) fails silently in three ways:
+      1. Natural mid-line pauses (ellipses like *"One... plus two is three... plus three is six..."* or counting beats like *"one, two, three, four"*) score as inter-turn boundaries, cutting the tail of Speaker A's line and leaking it into Speaker A's *next* slot after Speaker B interrupts!
+      2. Gemini TTS can literally speak the string `"Short pause"` aloud.
+      3. Minor script revisions inside a batch desync every turn index downstream.
+    - **Rule:** Always synthesize **1 single turn per Gemini TTS API call** (`solo_<key>.wav`, `~$0.005/turn`) with zero XML/stage tags, tighten unusually long internal silence gaps gently, and run an automated `gemini-3.8-flash` transcript + completeness audit on **every assembled scene WAV** before video rendering.
+
+19. **Traditional Known Songs / Carols — Why AI Singing & Music Models Fail, and the Verified FluidSynth + Recitation Pattern:**
+    - `gemini-3.8-flash-tts` prompted to sing a cappella drifts ~23–27 cents off integer MIDI pitches and wanders keys across verses.
+    - `lyria-3-clip-preview` and `lyria-3.5` (which also require `http_options={"api_version": "v1beta"}` and `store=False`) block prompts referencing known traditional carol melodies or multi-verse lyrics with `400 recitation`, and compose an unrelated original melody (`DIFFERENT_MELODY`) even when single-verse lyrics succeed.
+    - **Rule (`FluidSynth + Spoken Recitation`):** Install `fluidsynth` + `fluid-soundfont-gm` (`/usr/share/sounds/sf2/FluidR3_GM.sf2`), render the exact public-domain sheet music MIDI score in a warm acoustic ensemble (Celesta, Glockenspiel, rolled Nylon Guitar, Orchestral Harp, subtle Jingle Bells), and mix **tempo-matched, phrase-locked cheerful spoken recitation** in the approved child voice—verified by `gemini-3.8-flash` (`SPOKEN_OK`) to reject accidental singing, with `-2.8 dB @ 2.1 kHz` instrumental vocal-pocket EQ, `-3.5 dB` smooth dip under speech, and `-34.0 dB` deep BGM ducking during song spans.
+
+20. **Young Children's Cast De-Nasaling & Print-vs-Audio Script Separation:**
+    - Combining raw `Leda` with mild Praat (`1.05x` formant / `1.04x` pitch) + subtle denasal EQ (`-1.5 dB @ 1200 Hz`, `+0.8 dB @ 300 Hz`) removes vocal nasality while keeping a genuine ~9-year-old girl sound; `en-us-zeno` with Praat (`1.08x` formant / `0.97x` pitch) pairs cleanly as a ~7-year-old boy alongside warm young-woman narrator `Aoede`.
+    - Drop redundant print dialogue attribution tags (*"he gasped"*, *"Maya said"*) in full-cast voice scripts when actors express the beat directly, while preserving physical action narration.
+
+21. **Programmatic Diagram Spacing, Spoiler-Free Pauses & Full-Bodied 3D Characters:**
+    - When generating card/tile grids (e.g., `6 × 7` or `12 × 13` staircase rectangles), enforce **square tiles and strictly equal horizontal/vertical gaps**—wider horizontal spacing makes rectangular arrays look confusingly square!
+    - Keep interactive **"Your Turn!" pause diagrams spoiler-free** (floating neutral `?` badges/sparkles rather than directional solution arrows).
+    - When characters leap out of game cards or illustrated pages, prompt for lively **full-bodied 3D characters** jumping out of the frame rather than flat card copies, and explicitly lock sibling height proportions across consecutive rug/sofa shots.
+
+22. **Printable Picture-Book Design Standard (`Option A1 Gold`, Headless Chrome `11×8.5in`):**
+    - Use a warm radial parchment canvas (`#FEFBF3 → #F6ECD6`), single antique gold outer perimeter rule, four bell-and-holly watercolor corners, full-width `16:9` artwork matching the exact text column width (`9.60in`), delicate divider, `Fraunces` display/carol typography paired with **100% uniform `14.2pt` `Nunito`** body prose across every story page (never shrink font per page!).
+    - Open the Welcome Page gracefully on parchment with a warm story vignette (never a raw white character turnaround sheet or heavy box border), keep *"discovered it himself"* math-history attributions accurate, and precede every single-sided detachable cut-out card page at the back with an explicit blank white separator page for clean duplex printing.
+
+23. **Per-Scene MP4 Cache Keying & Persistent `PROJECT_PLAN.md` Hygiene:**
+    - **Rule (`Tier 1 Invariant`):** Never skip re-rendering cached per-scene `.mp4` files solely on matching duration—key caches on a digest of **caption text + overlay badges + scene image + scene WAV** so caption-only edits (or regenerated non-spoiler diagrams of the same length) always re-render cleanly.
+    - Always maintain a living `PROJECT_PLAN.md` in `projects/<story-slug>/PROJECT_PLAN.md` tracking locked design/voice choices, verified deliverable sizes/audits, and open items so long iterative projects survive conversation compactions cleanly.
+
