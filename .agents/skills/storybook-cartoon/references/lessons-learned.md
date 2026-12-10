@@ -101,14 +101,14 @@ Running log of practical lessons discovered while building *Under the Banyan, Be
 
 ---
 
-## 5. Additional Lessons — Printable Picture Books, Musical Carols & Solo-Turn Audio (*The Twelve Days of Christmas Math Adventure*)
+## 5. Additional Lessons — Printable Picture Books, Musical Carols, Hybrid Animation & Pacing Polish (*A Holiday Carol with Maya and Leo*)
 
 18. **Solo Per-Turn TTS (`Tier 1 Invariant` — Never Use Multi-Turn Silence-Gap Batch Splitting or `<short pause>` Markup):**
     - Batching multiple dialogue turns from the same speaker into one `gemini-3.8-flash-tts` call separated by `<short pause>` and slicing via silence-gap DP (`split_batch_dp`) fails silently in three ways:
       1. Natural mid-line pauses (ellipses like *"One... plus two is three... plus three is six..."* or counting beats like *"one, two, three, four"*) score as inter-turn boundaries, cutting the tail of Speaker A's line and leaking it into Speaker A's *next* slot after Speaker B interrupts!
       2. Gemini TTS can literally speak the string `"Short pause"` aloud.
       3. Minor script revisions inside a batch desync every turn index downstream.
-    - **Rule:** Always synthesize **1 single turn per Gemini TTS API call** (`solo_<key>.wav`, `~$0.005/turn`) with zero XML/stage tags, tighten unusually long internal silence gaps gently, and run an automated `gemini-3.8-flash` transcript + completeness audit on **every assembled scene WAV** before video rendering.
+    - **Rule:** Always synthesize **1 single turn per Gemini TTS API call** (`solo_<key>.wav`, `~\$0.005/turn`) with zero XML/stage tags, keep automatic per-turn `429` fallback to `gemini-3.8-flash-lite-tts`, tighten unusually long internal silence gaps gently, and run an automated `gemini-3.8-flash` transcript + completeness audit on **every assembled scene WAV** before video rendering.
 
 19. **Traditional Known Songs / Carols — Why AI Singing & Music Models Fail, and the Verified FluidSynth + Recitation Pattern:**
     - `gemini-3.8-flash-tts` prompted to sing a cappella drifts ~23–27 cents off integer MIDI pitches and wanders keys across verses.
@@ -129,6 +129,36 @@ Running log of practical lessons discovered while building *Under the Banyan, Be
     - Open the Welcome Page gracefully on parchment with a warm story vignette (never a raw white character turnaround sheet or heavy box border), keep *"discovered it himself"* math-history attributions accurate, and precede every single-sided detachable cut-out card page at the back with an explicit blank white separator page for clean duplex printing.
 
 23. **Per-Scene MP4 Cache Keying & Persistent `PROJECT_PLAN.md` Hygiene:**
-    - **Rule (`Tier 1 Invariant`):** Never skip re-rendering cached per-scene `.mp4` files solely on matching duration—key caches on a digest of **caption text + overlay badges + scene image + scene WAV** so caption-only edits (or regenerated non-spoiler diagrams of the same length) always re-render cleanly.
+    - **Rule (`Tier 1 Invariant`):** Never skip re-rendering cached per-scene `.mp4` files solely on matching duration—key caches on a digest of **`FX_VERSION` + caption text + overlay badges + scene image + scene WAV + Omni clip offsets/mtimes + 2D animation module mtimes** so caption-only edits or polish passes rebuild only changed scenes cleanly (and allow instant stitch recovery if a full encode hits a timeout).
     - Always maintain a living `PROJECT_PLAN.md` in `projects/<story-slug>/PROJECT_PLAN.md` tracking locked design/voice choices, verified deliverable sizes/audits, and open items so long iterative projects survive conversation compactions cleanly.
+
+24. **Atomic Per-Line Downbeat-Locked Carol Recitation (Brisk Full Verses > Mid-Verse Fades):**
+    - Mid-verse fadeouts feel abrupt on familiar cumulative carols—even with gradual cosine tapers—because listeners expect the cadence to resolve (*"and a partridge in a pear tree!"*). Playing full verses at a brisk, joyful tempo (`~145–152 BPM`) keeps runtime short without cutting the song short.
+    - **Critical Alignment Bug Fixed:** Concatenating cumulative countdowns into one speech clip (e.g., *"Four calling birds, three French hens, two turtle doves, and a partridge in a pear tree!"*) removes natural musical breaths and makes the voice finish ~2s before the instrumental tonic chord.
+    - **Rule:** Synthesize **each gift line as its own atomic clip** (`g4_calling`, `g3_hens`, `g2_doves`, `g1_and_pear`), leave closing phrases un-crushed (`tighten_gaps=None`), cap speed adjustments gently (`atempo <= 1.16x`, relaxing target BPM slightly if needed), and anchor every single line onto its exact 1909 Frederic Austin musical downbeat so the final word lands squarely on the tonic `C5` chord (`drift <= ±0.13s`).
+
+25. **Non-Destructive Audio Preview Gating & Zero-Drift WAV Reuse:**
+    - When adjusting song tempo, voice rhythm, or opening dialogue cadence mid-project, synthesize and mix isolated preview MP3s in an isolated directory (`assets/audio/v5_preview_brisk/`) without altering production scripts or WAVs.
+    - Once the user signs off on the preview audio, load those exact verified stereo carol mixes and processed opening WAVs straight into production rather than re-calling TTS—guaranteeing zero random regeneration drift.
+
+26. **Hybrid Animation Strategy — Pilot-First `gemini-omni-1.2-flash` + \$0 Procedural 2D Diagram Animations:**
+    - Always render **1 pilot AI clip** first (`~\$0.42` per 6s `720p` clip) for user sign-off before generating an AI animation bundle.
+    - Mute Omni clip audio tracks (keeping master cast + Foley + BGM). Distinguish `"single"` clips (which need `1.000` scale-matched breathing drift before/after plus `0.22s` blend-in / `0.35s` blend-out transitions) from `"interp"` start-to-end transition clips—and always recalculate Omni `start_sec` cues whenever brisker carols or script cuts shorten scene runtimes!
+    - For structured math/card puzzles (building staircases, arcing cards between stacks, drawing progressive level lines, 180° staircase flips & locks), prefer **procedural 24 fps Pillow animations (`Option A`, `\$0`)** over AI video: AI models scramble card counts and animal icons, whereas procedural sprites guarantee 100% mathematical accuracy.
+    - **Procedural Optimization & Clean Transitions:** Pre-bake drop-shadow RGBA sprites once per worker at inner-window resolution (`992×558`, ~3.75× faster than `1920×1080`), inline clean card extraction directly from permanent `assets/references/` files (never rely on temporary WIP renders), rotate rigid multi-card staircase polygons around their centroid while keeping individual card artwork right-side up (preventing upside-down crossfade ghosting), and hold the landed state cleanly whenever the static book illustration shows the pre-move diagram (`scene_19`).
+
+27. **Show-Don't-Tell Video Tightening & Visual-First Reaction Timing:**
+    - Print books often narrate physical beats and visual labels that viewers plainly see in animated video. Tightening video narration (*-71.5s* saved across a 5–7 minute movie while restoring complete Days 1–6 carols!) dramatically improves engagement without losing math clarity: remove redundant post-carol action recaps alongside Omni clips, drop *"Day Five—a staircase from one to five"* over labeled Pause diagrams, and let visual card flips replace *"Click! The two staircases locked together."*
+    - **Inspect Actual Animation Timestamps Before Setting Dialogue Lead-In:** Never start a verbal gag reaction (e.g., *"Ooh la la—nice French touch with the beret and croissant!"*) before the animated punchline appears on screen. Extract a timestamped frame strip from the actual video clip, trigger synced Foley (`whoosh → click → wing`) during the silent visual buildup, and delay `lead` (`4.35s`) until right after the transformation and speech bubble land.
+
+28. **Syncing Continuous Dialogue Across a Visual Cut (Split-Line Continuity):**
+    - When Scene A introduces an idea and Scene B animates the top-down geometric payoff (e.g., *"Nobody needs cutting! Watch what happens when I flip my green staircase upside down and slide it onto yours!"*), split the verified multi-sentence recording cleanly at its silent mid-line pause (`1.25s..1.70s` → `1.475s` with `8ms` linear edge tapers), shorten the ivory transition fade (`0.10s`) across the cut, play the second half live over the `180°` flip animation, and end-anchor (`rel_t = -0.01s`, `1.65x`) the wooden *CLICK!* right onto the final word (`"yours!"`)—saving ~6s without re-calling TTS.
+
+29. **Crisp Interjection Prompting, Absolute-Time SFX & Peaceful Finale Dissolves:**
+    - Generative child voices naturally elongate dramatic callouts (*"Maaayaaa..."*). Explicitly instruct *"Say 'Maya!' cleanly and briskly in ONE quick crisp beat, do NOT stretch"* when punchy comic energy is wanted.
+    - Support three SFX anchor modes in timeline builders: speech-onset (`rel_t >= 0`), speech-end (`rel_t < 0` for landing clicks right on a closing syllable), and absolute scene-start (`line_idx == -1`) for syncing clicks directly to procedural card arrivals or silent transformation hops.
+    - End the final scene with a generous tail (`2.40s` audio hold), smooth `1.40s` raised-cosine visual dissolve to warm ivory, and `2.40s` raised-cosine BGM fadeout so the movie closes peacefully rather than cutting off abruptly.
+
+30. **Direct-on-MP4 Multi-Frame Progression & Audio Slice Verification (`Tier 1 Invariant`):**
+    - Never verify an animated film from single mid-scene screenshots alone. Extract multi-timestamp progression contact sheets directly from the final `< 20 MB` `.mp4` (proving animated arrivals, peak arcs, `90°`/`180°` mid-flip clearance, post-transform caption entry, and end-fade frames) + extract direct `.mp3` slices covering transitions, complete carols, Foley clicks, and dialogue cuts for `gemini-3.8-flash` `VERDICT: OK` verification.
 

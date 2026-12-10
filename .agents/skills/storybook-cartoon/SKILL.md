@@ -2,18 +2,20 @@
 name: storybook-cartoon
 description: >-
   End-to-end production workflow for creating illustrated children's storybook cartoon videos
-  (2D picture-book illustrations, multi-voice character narration, instrumental background music,
-  programmatic educational/math overlays, and crisp under-20MB 720p video rendering) using the
-  Gemini API (gemini-nano-banana-2.1, gemini-3.8-flash-tts, lyria-3.5) and Python/ffmpeg.
+  (2D picture-book illustrations, hybrid gemini-omni-1.2-flash AI motion clips, procedural 2D
+  card/diagram animations, multi-voice character narration, beat-locked carol recitation,
+  instrumental background music, printable picture-book PDFs, and crisp under-20MB 720p MP4s)
+  using the Gemini API (gemini-nano-banana-2.1, gemini-omni-1.2-flash, gemini-3.8-flash-tts,
+  lyria-3.5) and Python/ffmpeg/FluidSynth.
   Activate whenever the user wants to turn a story or script into an illustrated storybook video,
-  animated picture-book movie, or narrated cartoon.
+  animated picture-book movie, printable storybook PDF, or narrated cartoon.
 ---
 
 # Illustrated Storybook Cartoon Video Skill (`storybook-cartoon`)
 
-This skill encodes battle-tested procedures for turning a written story into a broadcast-clean, shareable (`< 20 MB`, `720p`) illustrated storybook video with expressive multi-voice narration, custom background music, strict visual continuity, and cost discipline (typically `\$1–\$2.50` total API spend per 5–6 minute movie).
+This skill encodes battle-tested procedures for turning a written story into a broadcast-clean, shareable (`< 20 MB`, `720p`) illustrated storybook video (and optional printable picture-book PDF) with expressive multi-voice narration, custom background music, strict visual continuity, and cost discipline (typically `\$1–\$2.50` total API spend per 5–6 minute pure illustrated movie).
 
-Read [references/lessons-learned.md](./references/lessons-learned.md) when troubleshooting continuity, scale, audio pacing, or encoding artifacts, and adapt the reference templates in [scripts/](./scripts/) for each new story project.
+Read [references/lessons-learned.md](./references/lessons-learned.md) when troubleshooting continuity, scale, audio pacing, hybrid animation, or encoding artifacts, and adapt the reference templates in [scripts/](./scripts/) for each new story project.
 
 ---
 
@@ -31,9 +33,10 @@ This skill separates rules into two distinct tiers:
    - Remote viewer `< 2 MB` proxy limit (`1920x1080` JPEG q88 `< 1 MB` saved assets).
    - Floating-point sub-pixel camera drift (`Pillow AFFINE + BICUBIC`) instead of `ffmpeg zoompan` (which shakes due to integer pixel rounding).
    - Per-scene fades + `ffmpeg -f concat -c copy` instead of giant 15+ input `xfade` graphs.
-   - **Solo Per-Turn TTS (`gemini-3.8-flash-tts`) + Transcript Audit:** Synthesize **1 spoken turn per TTS API call** with zero `<short pause>` tags and zero silence-gap batch splitting (multi-turn DP batch splitting chops mid-sentence on ellipses `...` and counting pauses, leaking trailing words into later speakers' slots, and TTS can speak `<short pause>` aloud). Run an automated per-scene `gemini-3.8-flash` transcript & speaker-order audit before video render.
-   - **Per-Scene MP4 Cache Keying:** Hash caption text + overlay badges + image/audio mtimes or digests (never duration alone, or caption-only edits serve stale cached video frames).
+   - **Solo Per-Turn TTS (`gemini-3.8-flash-tts`) + `429` Fallback + Transcript Audit:** Synthesize **1 spoken turn per TTS API call** with zero `<short pause>` tags and zero silence-gap batch splitting (multi-turn DP batch splitting chops mid-sentence on ellipses `...` and counting pauses, leaking trailing words into later speakers' slots, and TTS can speak `<short pause>` aloud). Include automatic per-turn `429` fallback from `gemini-3.8-flash-tts` → `gemini-3.8-flash-lite-tts`, and run an automated per-scene `gemini-3.8-flash` transcript & speaker-order audit before video render.
+   - **Per-Scene MP4 Cache Keying:** Hash `FX_VERSION` + caption/timing JSON + overlay badges + image/audio mtimes & sizes + Omni clip start/mode/mtime + 2D animation script mtime/size (never duration alone, so caption-only polish rebuilds affected scenes fast while preserving untouched scenes and allowing instant recovery after an encode timeout).
    - True **2-pass VBR** (`-tune animation -qcomp 0.85 -rc-lookahead 60`, **no** tight single-pass `-maxrate`/`-bufsize` VBV choke) for `< 20 MB` `720p` videos so scene openings are razor-sharp from Frame 1.
+   - **Direct-on-MP4 Visual Progression & Audio QA:** Extract multi-timestamp progression contact sheets (covering 2D card flights, AI clip transitions, captions, and fades) and direct audio slices from the final `< 20 MB` MP4, inspecting both visually (`view_file`) and with `gemini-3.8-flash`.
    - Explicit `"language"` code in `gemini-3.8-flash-tts` `speech_config` + per-line silence-trimmed WPM normalization + `.env` secret protection + living `PROJECT_PLAN.md` in every project directory so decisions survive compactions.
 2. **Tier 2 — Creative, Structural & Workflow Heuristics (Explicitly Overridable!):**
    - Every shot-density guideline, continuity-chaining pattern, overlay style, WPM target, and audio mix number below is a **strong baseline, NOT a rigid constraint**.
@@ -42,7 +45,7 @@ This skill separates rules into two distinct tiers:
 
 ### C. Cross-Conversation Self-Update Protocol (Mandatory)
 This skill is a **living document** designed to improve across conversations (including remote/cloud conversations):
-1. Whenever you override a heuristic—or discover a better prompt, Continuity fix, API feature, or encoding improvement during user feedback—**wait for the user to verify that the result is better**.
+1. Whenever you override a heuristic—or discover a better prompt, continuity fix, API feature, or encoding improvement during user feedback—**wait for the user to verify that the result is better**.
 2. Once the user confirms the alternative works better, **immediately update this `SKILL.md` (and [references/lessons-learned.md](./references/lessons-learned.md)) right inside that conversation** so the improved technique becomes the new baseline (or a documented branch option).
 3. **Cloud Git Persistence:** When this skill lives inside a Git-backed workspace (e.g., `.agents/skills/storybook-cartoon/` cloned in a remote cloud conversation), stage, commit, and push the skill update (`git add .agents/skills/storybook-cartoon && git commit -m "skill(storybook-cartoon): <concise improvement>" && git push`) after confirming with the user if pushing to a shared remote, so every future cloud conversation inherits the upgraded skill automatically.
 
@@ -50,9 +53,10 @@ This skill is a **living document** designed to improve across conversations (in
 
 ## 1. Upfront Scope, Cost & Environment Preflight
 
-1. **Confirm Visual Mode, Print Book & Living `PROJECT_PLAN.md` Upfront:**
+1. **Confirm Visual Mode, Animation Tier, Print Book & Living `PROJECT_PLAN.md` Upfront:**
    - **Illustrated Picture-Book Mode (Default, ~\$1–\$2.50 total):** High-craft 2D illustrations (`gemini-nano-banana-2.1`) + dense multi-shot cinematic coverage + sub-pixel camera drift + `gemini-3.8-flash-tts` + `lyria-3.5` / FluidSynth.
-   - **Hybrid AI Video Clip Mode (~\$5+):** Only add `gemini-omni-1.2-flash` (`~\$0.07/sec`) if the user explicitly wants AI-animated motion clips.
+   - **Procedural 2D Diagram/Card Animation Mode (`\$0` incremental API cost):** Programmatic 24 fps Pillow animations (`render_2d_card_animations.py`) for structured math/counting sequences (staircases building up, cards arcing across stacks, geometric 180° flips & locks)—zero API cost and strictly more mathematically accurate than generative AI video.
+   - **Hybrid AI Motion Clips (`gemini-omni-1.2-flash`, ~\$0.42 per 6s `720p` clip):** Only add `gemini-omni-1.2-flash` (`~\$0.07/sec`) if the user wants organic character motion or comedic physical transformations. Always generate and get user sign-off on **1 single pilot clip** before rendering a multi-clip bundle.
    - **Living Project Plan:** Create `projects/<story-slug>/PROJECT_PLAN.md` during Phase 1 and update it after every milestone (locked typography/voice choices, verified assets, bug fixes, open items) so long multi-round projects never lose decisions across conversation compactions.
    - Remind users using Google AI Studio credits to enable **Prepay** with **Auto-Reload OFF** and set a **Monthly Spend Cap** so surprise charges are impossible.
 2. **Self-Contained Media Stack & API Key Hygiene:**
@@ -74,7 +78,7 @@ Do **not** merely assign one static wide image per paragraph. Break the story do
    - **On-Screen Educational / Diagram Cues:**
      - Use **programmatic Pillow overlays / compositors** for crisp multi-step equations and counting diagrams. When rendering card grids (e.g., `6 × 7`, `12 × 13`), enforce **equal horizontal and vertical unit spacing (`square tiles + uniform gaps`)** so rectangular arrays truly look rectangular rather than misleadingly square.
      - Keep interactive **"Your Turn!" pause diagrams spoiler-free** (use neutral `?` badges/sparkles rather than directional solution arrows).
-   - **Print vs. Full-Cast Audio Script Adaptation:** Keep lively descriptive beats in the print book while letting full-cast video voice scripts drop redundant print attribution tags (*"Maya said"*, *"he gasped"*) when the voice actor delivers the emotion directly.
+   - **Print vs. Video Script Adaptation, Tightening & Visual-First Reactions:** Keep lush descriptive prose in the print book while letting video scripts drop redundant print attribution tags (*"Maya said"*, *"he gasped"*) **and** cut narration that animations or self-evident diagrams already show (e.g., flying birds during carols, *"Day 5—a staircase from one to five"* over labeled diagrams, or *"Click! They locked together"* after a flip animation). On animated comedic transformations, inspect actual clip frames first, play synced SFX over the silent buildup, and start the character's verbal reaction (*"Ooh la la!"*) strictly **after** viewers see the transformation.
    - Aim to keep individual visuals on screen for **~5–13 seconds** on average so the film feels alive and well-paced.
 
 2. **Split Reference Sheets Strictly by Cast Group & Prop-Clean Settings:**
@@ -102,22 +106,27 @@ Generate and review in gated batches (**References → First 4–5 Scenes → Re
 
 ## 4. Phase 3: Multi-Voice Narration, Traditional Carols & Music (`gemini-3.8-flash-tts` + `FluidSynth` / `lyria-3.5`)
 
-1. **Authentic Cast Voices, Young-Cast De-Nasaling & Solo Per-Turn Synthesis (`gemini-3.8-flash-tts`):**
-   - **Tier 1 Invariant:** Synthesize **1 spoken turn per API call** (`solo_<turn>.wav`) with zero `<short pause>` tags and zero multi-turn silence-gap DP splitting. Multi-turn batch splitting breaks mid-sentence on natural ellipses (`...`), counting cadences, and dramatic pauses, causing stray trailing words to leak into subsequent speakers, and TTS may speak `<short pause>` aloud.
+1. **Authentic Cast Voices, Young-Cast De-Nasaling, Previews & Solo Per-Turn Synthesis (`gemini-3.8-flash-tts`):**
+   - **Tier 1 Invariant:** Synthesize **1 spoken turn per API call** (`solo_<turn>.wav`) with zero `<short pause>` tags and zero multi-turn silence-gap DP splitting, and include automatic per-turn `429` fallback (`gemini-3.8-flash-tts` → `gemini-3.8-flash-lite-tts`). Multi-turn batch splitting breaks mid-sentence on ellipses (`...`), counting cadences, and dramatic pauses.
    - **Tier 1 Invariant:** Always pass `"language": "<BCP-47>"` (e.g., `"en-IN"` or `"en-US"`) when regional accent anchoring is required—style prompts alone let voices like `Zephyr` drift.
    - **Proven General/Holiday Children's Cast Recipe (De-Nasaled & Natural):**
      - Warm young-woman storyteller: `Aoede` (raw `-16.0 dBFS`, no synthetic pitch shift).
      - Clear non-nasal ~9yo girl: `Leda` + gentle Praat (`1.05x` formant / `1.04x` pitch) + subtle denasal EQ (`-1.5 dB @ 1200 Hz`, `+0.8 dB @ 300 Hz`).
      - Bright ~7yo boy: `en-us-zeno` + gentle Praat (`1.08x` formant / `0.97x` pitch).
-   - **Never** include `"fast pace"` in style instructions—generative TTS interprets `"fast pace"` literally (~280+ WPM!). Ask for *"natural warm storytelling pace"* instead.
-   - **Automated Audio QA:** Run a `gemini-3.8-flash` transcript & completeness audit over every assembled scene WAV before rendering the video.
+   - **Tight Callouts Without Stretching (`"Maya!"` Rule):** Never include generic `"fast pace"` (which pushes generative TTS to ~280+ WPM), yet explicitly prompt brisk interjections to avoid elongated single-word drama (*"Say 'Maya!' cleanly and briskly in ONE quick crisp beat, do NOT stretch"*).
+   - **Non-Destructive Audio Preview Gating:** When iterating on song tempo or scene pacing mid-project, synthesize isolated preview MP3s in a separate scratch folder (`assets/audio/v5_preview_brisk/`) without altering production WAVs; once approved, import those exact approved preview WAVs straight into production to eliminate regeneration drift.
+   - **Automated Audio QA:** Run a `gemini-3.8-flash` transcript & completeness audit over assembled scene WAVs before rendering the video.
 2. **Per-Line Silence Trimming & Automatic WPM Calibration ([scripts/calibrate_narration_wpm.py](./scripts/calibrate_narration_wpm.py)):**
    - Generative TTS varies across lines (~95 WPM on poetic openings vs ~220+ WPM on excited exclamations). Trim dead silence (`silenceremove`), tighten unusually long mid-line gaps cleanly, measure each spoken line's true WPM (`word_count / active_speech_minutes`), and apply pitch-preserving `atempo = clamp(TARGET_WPM / raw_wpm, 0.85, 1.24)` with `TARGET_WPM ≈ 158` when calibrating variable lines.
-3. **Traditional Known Songs / Carols (FluidSynth Instrumental + Spoken Recitation Pattern):**
+3. **Traditional Known Songs / Carols (Atomic Beat-Locked FluidSynth + Spoken Recitation Pattern):**
    - **API Limitation:** `gemini-3.8-flash-tts` drifts ~23–27 cents off pitch when singing a cappella, while `lyria-3-clip-preview` and `lyria-3.5` reject familiar carol prompts with `400 recitation` blocks or compose a `DIFFERENT_MELODY`.
-   - **Verified Winning Pattern:** Render the exact public-domain sheet music MIDI score via **`FluidSynth` + `/usr/share/sounds/sf2/FluidR3_GM.sf2`** in a warm acoustic chamber ensemble (Celesta, subtle Glockenspiel, rolled Nylon Acoustic Guitar, Orchestral Harp, gentle Jingle Bells) + pair with **tempo-matched, phrase-locked cheerful spoken recitation** in the child character's approved voice (`SPOKEN_OK` verified by `gemini-3.8-flash` to reject accidental off-key singing). Carve `-2.8 dB @ 2.1 kHz` vocal-pocket EQ + subtle `-3.5 dB` dip during speech phrases, and duck continuous background music deeply (`-34.0 dB`) across carol spans so zero keys/tempos clash.
+   - **Full Brisk Verses > Mid-Verse Fades:** On familiar cumulative songs, even gradual cosine fades mid-verse sound truncated; prefer playing complete verses at a lively tempo (`~145–152 BPM`) with full lyrics displayed cleanly.
+   - **Atomic Per-Line Downbeat Locking:** Never synthesize an entire multi-line countdown (*"four calling birds, three French hens, two turtle doves, and a partridge in a pear tree!"*) as one block—connected lines skip natural musical breaths and finish ~2s before the final chord. Synthesize **each gift/lyric line separately**, leave finale phrases un-crushed (`tighten_gaps=None`), relax target BPM slightly if needed (capped at `1.16x` pitch-preserving `atempo`), and anchor every line onto its exact `FluidSynth` sheet-music MIDI downbeat (`/usr/share/sounds/sf2/FluidR3_GM.sf2`) so the final tonic `C5` resolution lands right on cue (`drift <= ±0.15s`, `SPOKEN_OK` verified). Carve `-2.8 dB @ 2.1 kHz` vocal-pocket EQ + `-3.5 dB` smooth dip during speech, and duck continuous BGM (`-34.0 dB`) across carol spans.
 4. **Original Continuous Background Score (`lyria-3.5` or Procedural Celesta/Harp):**
    - Generate a cohesive ~3–4 minute background instrumental (using `lyria-3.5` for freeform mood scores or C-major MIDI/synthesized celesta+harp), loop cleanly with equal-power crossfade, carve a vocal-clarity EQ pocket (`-3.5 dB @ ~2.2 kHz`), and apply smooth 3-tier BGM ducking (`-14.5 dB` idle/pause, `-23.5 dB` speech, `-34.0 dB` carol/song spans). Note: `lyria-3.5` interactions require `http_options={"api_version": "v1beta"}` and `store=False`.
+5. **Split-Line Cut Continuity & Flexible Foley SFX Anchoring:**
+   - To run a character's explanation live across an establishing-to-top-down cut without re-calling TTS, split the locked multi-sentence clip at its inter-sentence silence gap with short `~8–10ms` linear edge tapers (`"Nobody needs cutting!"` on Scene A → fast `0.10s` visual cut → `"Watch what happens..."` synced to Scene B's animation).
+   - Support three SFX anchor modes per line tuple `(sfx, line_idx, rel_t, vol)`: speech-onset (`line_idx >= 0, rel_t >= 0`), speech-end (`line_idx >= 0, rel_t < 0`, landing a crisp *CLICK!* right at `"yours!"`), and absolute scene-start (`line_idx == -1`, syncing clicks to procedural card flights or silent transformation beats).
 
 ---
 
@@ -129,17 +138,17 @@ When the user wants a printable storybook companion alongside or before the vide
 - **Typography:** `Fraunces` (display headings, highlighted carol verses with gold side-border + notes, italic emphasis words) paired with `Nunito` (`14.2pt` body prose). Keep body font size **100% uniform across every story page** (adjust spacing cleanly rather than shrinking font on busy pages).
 - **Welcome, Epilogue & Duplex Cut-Out Hygiene:** Open the Welcome/Title page directly on parchment with a warm scene vignette (never a flat white character-turnaround sheet or heavy card box). Place detachable single-sided cut-out card sheets at the very back, each preceded by an explicit blank white separator page so home/duplex printing works cleanly.
 
-### B. Crisp Sub-Pixel Video Rendering & 2-Pass VBR `< 20 MB` Mastering
-Follow [scripts/render_storybook.py](./scripts/render_storybook.py):
+### B. Crisp Sub-Pixel Video, Hybrid Motion, Procedural 2D Animations & 2-Pass VBR `< 20 MB` Mastering
+Follow [scripts/render_storybook.py](./scripts/render_storybook.py) and `render_2d_card_animations.py` / `render_christmas_storybook_v2.py`:
 
-1. **Zero-Jitter Sub-Pixel Camera Drift (`Tier 1 Invariant`):**
-   - Render each scene at `1280x720`, `24 fps` in parallel worker processes using floating-point `PIL.Image.transform((1280, 720), Image.Transform.AFFINE, ..., resample=Image.Resampling.BICUBIC)` piped as raw RGB24 frames into `ffmpeg`. Never use `ffmpeg zoompan`.
-   - Composite non-occluding read-along captions, opening title card, sub-shot cross-dissolves (`Image.blend` over ~0.35s), and programmatic math/educational overlays directly in the Pillow frame loop.
-   - **Per-Subshot Non-Occluding Overlay Placement ([scripts/smart_layout.py](./scripts/smart_layout.py) + `layout_zones.json`):** Use a multimodal semantic zone pass (with offline CV fallback) per subshot rather than hardcoding bottom captions: default captions to `top_center` over sky/canopy/rafters, automatically drop captions to `bottom_center` when character heads, opening titles, or upper dream clouds occupy the top, exchange math chalkboard badges into non-overlapping bottom or open-sky zones, and split subtitle/badge intervals cleanly across subshot cuts.
-   - When matching print-book aesthetics in video (`Option A1 Gold` frame), use the same warm parchment mat, single `#D4A143` gold hairline, corner bells, dedicated top math/pause ribbon zone, `992×558` rounded art window, and dedicated bottom caption stage.
-   - **Per-Scene Cache Hashing (`Tier 1 Invariant`):** Always invalidate cached per-scene `.mp4` files using a hash of caption text, overlay badges, scene image mtime/hash, and audio mtime/hash—never clip duration alone!
-   - Apply smooth `0.30s` (or warm-ivory) video/audio fade-in and fade-out per scene, then stitch all scenes instantaneously via `ffmpeg -f concat -safe 0 -c copy`.
+1. **Zero-Jitter Sub-Pixel Camera Drift & Hybrid Animation Layering:**
+   - **Static Scenes (`Tier 1 Invariant`):** Render at `1280x720`, `24 fps` in parallel worker processes using floating-point `PIL.Image.transform((1280, 720), Image.Transform.AFFINE, ..., resample=Image.Resampling.BICUBIC)` piped as raw RGB24 frames into `ffmpeg`. Never use `ffmpeg zoompan`.
+   - **Omni AI Clips (`single` vs. `interp`):** Mute Omni audio tracks (retaining master dialogue + SFX + BGM); apply `1.000` scale-matched gentle breathing drift before/after `"single"` clips with `0.22s` blend-in / `0.35s` blend-out; recalculate every clip `start_sec` cue whenever carol or dialogue edits shorten scene lengths!
+   - **Procedural 2D Diagram/Card Animations (`\$0`):** Pre-bake drop-shadow RGBA sprites once at inner-window size (`992×558`, ~3.75× faster than `1920×1080`), extract assets self-contained from permanent `assets/references/` files, animate smooth eased Bezier card flights and rigid centroid rotations (keeping card icons upright to prevent upside-down crossfade ghosting), and crossfade onto static book diagrams **only** when the static image matches the landed end state.
+   - **Non-Occluding Overlays ([scripts/smart_layout.py](./scripts/smart_layout.py)) & Framing:** Default captions dynamically or dedicate an `Option A1 Gold` frame (`992×558` rounded window + top math/pause ribbon + bottom caption stage). Tighten cut fades (`0.10s`) across continuous dialogue splits (`scene_21 → scene_22`).
+   - **Per-Scene Cache Hashing (`Tier 1 Invariant`):** Hash `FX_VERSION` + caption/timing JSON + overlay badges + scene image/WAV + Omni offsets/mtimes + 2D animation module mtimes in `.scene_cache_v2`—never clip duration alone!
+   - **Stitch & Peaceful Finale Dissolve:** Apply `0.22s` ivory transitions per scene, close the final scene with a `~2.4s` tail, **`1.40s` cosine visual dissolve to ivory**, and **`2.40s` raised-cosine BGM fadeout**, and stitch instantaneously via `ffmpeg -f concat -safe 0 -c copy`.
 2. **Deliver Both HQ Master & Crisp `< 20 MB` Shareable MP4 (`Tier 1 Invariant`):**
    - **Never** use tight single-pass VBV caps (`-maxrate 280k -bufsize 600k`) to hit `< 20 MB`—that starves scene-change keyframes (I-frames) and makes every scene start blurry for 1–2 seconds!
    - Always run **true 2-pass VBR** (`-c:v libx264 -preset medium/slow -tune animation -profile:v main -pix_fmt yuv420p -qcomp 0.85 -rc-lookahead 60 -b:v <calculated_kbps> -pass 1` then `-pass 2 -c:a aac -b:a 112k -movflags +faststart`, **without** tight `-maxrate`/`-bufsize` caps) sized to target `~18.3–18.5 MB` (`(18.3 * 8192 / duration_sec) - a_kbps` kbps).
-   - **Verify Output Quality Before Delivering:** Confirm final file size `< 20.0 MB`, inspect extracted rendered MP4 PNG frames (captions, diagrams, math badges) via `view_file`, and run final `gemini-3.8-flash` audio verification directly on clips extracted from the final rendered MP4 (including BGM transitions and dialogue continuity).
+   - **Direct-on-MP4 Visual Progression & Audio QA:** Confirm final file size `< 20.0 MB`, inspect multi-timestamp progression contact sheets (card flights, flip clearances, post-transform caption entry, end fade) directly extracted from the final MP4 via `view_file`, and run `gemini-3.8-flash` audio verification directly on slices extracted from the final rendered MP4 (carols, SFX clicks, split dialogue continuity, BGM fades).
