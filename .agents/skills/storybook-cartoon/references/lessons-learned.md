@@ -162,3 +162,26 @@ Running log of practical lessons discovered while building *Under the Banyan, Be
 30. **Direct-on-MP4 Multi-Frame Progression & Audio Slice Verification (`Tier 1 Invariant`):**
     - Never verify an animated film from single mid-scene screenshots alone. Extract multi-timestamp progression contact sheets directly from the final `< 20 MB` `.mp4` (proving animated arrivals, peak arcs, `90°`/`180°` mid-flip clearance, post-transform caption entry, and end-fade frames) + extract direct `.mp3` slices covering transitions, complete carols, Foley clicks, and dialogue cuts for `gemini-3.8-flash` `VERDICT: OK` verification.
 
+31. **Bookstore Hardcover Typography for Ages 8+ (`Fraunces` + `Vollkorn` `lining-nums` + `Nunito`):**
+    - Full-width (`9.60in`) `14.2pt Nunito` creates ~105-character lines that feel like a worksheet for older children (`8+`). Upgrading body prose to a **3-tier bookstore hierarchy** dramatically elevates neatness and readability:
+      - **Display Titles & Folios:** `Fraunces` (`Bold`).
+      - **Body Prose:** Literary serif `Vollkorn` (`12.8pt`, `1.48` line-height, regular `400`, bold-italic `#962D30` emphasis) inside a **centered `8.15in` measure** (`~68–78` chars/line). *(Retain `14.2pt Nunito` only as an option for early-reader ages `4–6`.)*
+      - **UI Labels, Pause Notes & Math Ribbons:** Compact `Nunito` (`9.4–10pt`), displayed **selectively** (`KEY_MATH_SCENES` only) so narrative and pause pages breathe cleanly.
+    - **Lining Numerals & Equation Locking (`Tier 1 Print Polish`):** Always set `font-variant-numeric: lining-nums;` globally so literary serif digits align uniformly in math prose, and bind short inline formulas (`3 × 3 = 9`, `6 × 6 = 36`, `1, 2, 6`) with `&nbsp;` in `format_book_prose()` so equations never split mid-formula across a line break. Eliminate single-word widows during final PDF audit.
+
+32. **Hybrid AI-Scene + Programmatic Perspective Card Compositing:**
+    - Even with strong reference sheets, AI image generators hallucinate generic Christmas-tree card faces or flip vertical staircase columns into horizontal rows on perspective rugs.
+    - **Rule:** Generate the warm character & room illustration first (chained to `ref_cards_style.jpg` and prior-book reference scenes), sample strictly inside verified rug color pixels (`R - G > 28` for cranberry rugs, avoiding tan floor bleed) to erase scrambled AI cards with smooth woven grain, and composite exact `cards_cutout/` PNG sprites onto the floor via `PIL.Image.Transform.PERSPECTIVE`—including painting an active card cleanly onto a tilted card held in a character's hand.
+
+33. **3-Layer Z-Depth Character Gags on Exact Mathematical Diagrams:**
+    - When a comedic visual depends on an exact mathematical hole (e.g., an uneven `1, 2, 6 + 6, 2, 1 = 7, 4, 7` stack leaving an exact 3-card hole), never ask an AI model to draw the entire diagram + animal in one shot.
+    - **Rule:** Render the exact card wall programmatically, generate separate matching **back** (tail/rump/feet) and **front** (head/neck) watercolor sprites on pure `#FFFFFF`, flood-fill alpha-mask both to clean transparent PNGs, and composite across **3 Z-layers**: (1) back sprite peeking out behind the wall, (2) exact programmatic card grid with dashed hole, and (3) front sprite clipped along the inner left/bottom hole edges so only the head & neck emerge out the front.
+
+34. **Mandatory "Children's Book Editor" Review Gate & Direct `view_file` PDF QA:**
+    - Before shipping or pushing any print storybook PDF, perform a cold full-book read-through wearing a Children's Book Editor hat (inspecting every rendered PDF page directly via `view_file`, which works even when `pdftoppm` is absent):
+      - **Protect the Math Mystery (Zero Spoilers):** Remove any early clue that lets sharp `8+` readers short-circuit the discovery (e.g., stating *"even obviously gets 6 more"* alongside total `78` gives away `36` and `42` before building a single staircase).
+      - **One Discovery Per Page + Standalone Sequel Backstory:** Split small tests (`2, 4, 6`) and scaled-up generalizations (`2..12`) onto separate pages, and give sequels 2–3 pages of backstory + visual recap so first-time readers follow effortlessly.
+      - **Precision Math Phrasing:** Distinguish *"Day Six’s verse, 1 through 6"* from *"Days One through Six"* (which implies summing verses `1+3+6+10+15+21 = 56`), say *"twelve gift stacks"* instead of colliding *"twelve gifts"* with *"seventy-eight gifts"*, and ensure every *"Your Turn!"* question has one unambiguous target (*"how many cards are in one odd staircase?"*).
+      - **Page-Turn Banter & Non-Example Puzzles:** Ensure dialogue bounces naturally across page turns (e.g., Mom's playful *"Any staircase?"* tease bridging Leo's boast into his rollercoaster counterexample), and include an Ages 8+ **"Spot the Trap!"** non-example challenge (e.g., `2 + 4 + 8 + 16`) with an upside-down answer key on the Activity Sheet.
+
+
