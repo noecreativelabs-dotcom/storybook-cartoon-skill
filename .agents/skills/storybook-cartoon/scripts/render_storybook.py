@@ -1,8 +1,16 @@
 #!/usr/bin/env python3
-"""Render the silky-smooth sub-pixel 720p 24fps storybook cartoon (parallelized across CPU cores)
-with dynamic multi-shot coverage (wide + close-ups + imagination cutaways + dream ending),
-content-aware non-occluding caption & math chalkboard placement, en-IN Gemini 3.8 Flash TTS,
-and sidechain-ducked Lyria 3.5 morning raga BGM."""
+"""Starter template for rendering silky-smooth sub-pixel 720p 24fps storybook cartoons
+(parallelized across CPU cores) with:
+  - Floating-point sub-pixel Pillow AFFINE camera drift (zero `ffmpeg zoompan` shake)
+  - Optional multi-shot splits per scene (`subshots` in storyboard.json or SUBSHOT_PLANS)
+  - Content-aware non-occluding caption & optional educational badge placement (`smart_layout.py`)
+  - Sidechain-ducked instrumental BGM with vocal-clarity EQ (`-3.5 dB @ 2.2 kHz`)
+  - True 2-pass VBR `< 20 MB` shareable MP4 encode (sharp from Frame 1) + HQ 720p master
+
+Usage:
+  python3 scripts/render_storybook.py --scenes all
+  python3 scripts/render_storybook.py --scenes 1-4 --out output/preview.mp4
+"""
 
 import argparse
 from concurrent.futures import ProcessPoolExecutor, as_completed
@@ -26,55 +34,28 @@ import smart_layout as sl
 PROJECT_DIR = SCRIPT_DIR.parent
 STORYBOARD_PATH = PROJECT_DIR / "storyboard.json"
 TIMINGS_PATH = PROJECT_DIR / "assets" / "audio" / "timings.json"
-BGM_PATH = PROJECT_DIR / "assets" / "audio" / "bgm_coastal.wav"
+BGM_PATH = PROJECT_DIR / "assets" / "audio" / "bgm.wav"
 SCENES_DIR = PROJECT_DIR / "assets" / "scenes"
 OUTPUT_DIR = PROJECT_DIR / "output"
 
 W, H = 1280, 720
 FPS = 24
 
-# Dynamic multi-shot visual splits (fractions of scene duration timed to narration beats)
-SUBSHOT_PLANS = {
-    "scene_06": [("scene_06a.jpg", "zoom_in_gentle", 0.45), ("scene_06b.jpg", "zoom_in_gentle", 0.55)],
-    "scene_07": [("scene_07a.jpg", "zoom_in_gentle", 0.48), ("scene_07b.jpg", "zoom_in_gentle", 0.52)],
-    "scene_08": [
-        ("scene_08a.jpg", "zoom_in_gentle", 0.44),
-        ("scene_08b.jpg", "zoom_in_gentle", 0.56),
-    ],
-    "scene_12": [
-        ("scene_12.jpg", "zoom_in_gentle", 0.32),
-        ("scene_12b.jpg", "zoom_in_slow", 0.32),
-        ("scene_12c.jpg", "zoom_in_gentle", 0.36),
-    ],
-    "scene_15": [
-        ("scene_15.jpg", "zoom_in_gentle", 0.28),
-        ("scene_15a.jpg", "zoom_in_slow", 0.36),
-        ("scene_15b.jpg", "zoom_out_warm", 0.36),
-    ],
-    "scene_16": [
-        ("scene_16.jpg", "zoom_in_gentle", 0.54),
-        ("scene_16b.jpg", "zoom_in_slow", 0.46),
-    ],
-    "scene_17": [
-        ("scene_17a.jpg", "pan_left_to_right", 0.48),
-        ("scene_17.jpg", "zoom_in_gentle", 0.52),
-    ],
-    "scene_18": [
-        ("scene_18a.jpg", "zoom_in_gentle", 0.42),
-        ("scene_18.jpg", "zoom_in_slow", 0.58),
-    ],
+# Optional multi-shot visual splits (fractions of scene duration timed to narration beats).
+# You can either define `"subshots": [["scene_02a.jpg", "zoom_in_gentle", 0.45], ...]` inside
+# each scene in `storyboard.json` OR add entries here.
+SUBSHOT_PLANS: dict[str, list[tuple[str, str, float]]] = {
+    # "scene_02": [
+    #     ("scene_02a.jpg", "zoom_in_gentle", 0.48),
+    #     ("scene_02b.jpg", "zoom_in_slow", 0.52),
+    # ],
 }
 
-# Crisp wooden-framed chalkboard slate math cards timed to the story's multiplication beats
-MATH_SLATE_CARDS = {
-    "scene_07": [("3 × 5 = ?", "Middle Class Sum", 0.30, 0.92)],
-    "scene_08": [("3 × 5 = 15", "Bindi's Row", 0.52, 0.95)],
-    "scene_15": [("5 rows × 6 trees = 30 trees", "West Chikoo Plot", 0.30, 0.96)],
-    "scene_16": [("30 trees × 4 baskets = 120 baskets", "Harvest Count", 0.24, 0.96)],
-    "scene_17": [
-        ("8 workers × 15 baskets = 120 baskets", "One-Day Harvest", 0.08, 0.48),
-        ("5 × 6 = 30  •  30 × 4 = 120  •  8 × 15 = 120", "Anandi's Orchard Math", 0.52, 0.96),
-    ],
+# Optional programmatic educational / concept overlay badges timed to fractions of a scene.
+# You can either define `"overlay_cards": [["3 × 5 = 15", "Discovery", 0.30, 0.92]]` inside
+# each scene in `storyboard.json` OR add entries here.
+OVERLAY_CARDS: dict[str, list[tuple[str, str, float, float]]] = {
+    # "scene_05": [("3 × 5 = 15", "Key Idea", 0.30, 0.92)],
 }
 
 
@@ -98,15 +79,15 @@ def load_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
     return ImageFont.load_default()
 
 
-def make_math_slate_png(equation: str, label: str, out_png: Path, zone: str = "bottom_right"):
-    """Draw a wooden-framed black chalkboard slate (pati) badge placed in a non-occluding zone."""
+def make_overlay_badge_png(headline: str, label: str, out_png: Path, zone: str = "bottom_right"):
+    """Draw a framed storybook chalkboard/callout badge placed in a non-occluding zone."""
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
 
     eq_font = load_font(25, bold=True)
     lbl_font = load_font(17, bold=False)
 
-    eb = draw.textbbox((0, 0), equation, font=eq_font)
+    eb = draw.textbbox((0, 0), headline, font=eq_font)
     ew, eh = eb[2] - eb[0], eb[3] - eb[1]
     lb = draw.textbbox((0, 0), label, font=lbl_font)
     lw, lh = lb[2] - lb[0], lb[3] - lb[1]
@@ -118,14 +99,11 @@ def make_math_slate_png(equation: str, label: str, out_png: Path, zone: str = "b
     total_w = inner_w + frame_t * 2
     total_h = inner_h + frame_t * 2
 
-    xm, ym, _ = sl.MATH_ZONES.get(zone, ("right", "bottom", 0.0))
+    xm, ym, _ = sl.BADGE_ZONES.get(zone, ("right", "bottom", 0.0))
     x0, y0, x1, y1 = sl.place_rect(total_w, total_h, xm, ym, margin_x=28, margin_y=18)
 
-    # Drop shadow
     draw.rounded_rectangle([x0 + 4, y0 + 5, x1 + 4, y1 + 5], radius=14, fill=(10, 6, 3, 120))
-    # Warm teak wooden slate frame
     draw.rounded_rectangle([x0, y0, x1, y1], radius=14, fill=(158, 104, 54, 245), outline=(92, 54, 24, 255), width=3)
-    # Dark charcoal chalkboard interior
     ix0, iy0, ix1, iy1 = x0 + frame_t, y0 + frame_t, x1 - frame_t, y1 - frame_t
     draw.rounded_rectangle([ix0, iy0, ix1, iy1], radius=9, fill=(36, 42, 40, 242), outline=(210, 185, 140, 90), width=1)
 
@@ -135,8 +113,8 @@ def make_math_slate_png(equation: str, label: str, out_png: Path, zone: str = "b
 
     ex = ix0 + (inner_w - ew) // 2
     ey = ly + lh + 8
-    draw.text((ex + 1, ey + 1), equation, font=eq_font, fill=(15, 18, 17, 190))
-    draw.text((ex, ey), equation, font=eq_font, fill=(252, 250, 242, 255))
+    draw.text((ex + 1, ey + 1), headline, font=eq_font, fill=(15, 18, 17, 190))
+    draw.text((ex, ey), headline, font=eq_font, fill=(252, 250, 242, 255))
 
     img.save(out_png)
 
@@ -259,23 +237,38 @@ def _sample_subpixel_frame(im: Image.Image, motion: str, f: int, frames: int) ->
     )
 
 
-def get_subshot_schedule(sid: str, default_motion: str, dur: float) -> list[tuple[Path, str, float, float, int]]:
+def get_subshot_schedule(scene: dict, dur: float) -> list[tuple[Path, str, float, float, int]]:
     """Return list of (img_path, motion, t_start, t_end, frame_count) covering [0, dur]."""
+    sid = scene["id"]
+    default_motion = scene.get("motion", "zoom_in_gentle")
     total_frames = max(24, int(round(dur * FPS)))
-    plan = SUBSHOT_PLANS.get(sid)
-    if plan and all((SCENES_DIR / img_name).exists() for img_name, _, _ in plan):
+
+    plan = scene.get("subshots") or SUBSHOT_PLANS.get(sid)
+    normalized_plan: list[tuple[str, str, float]] = []
+    if plan:
+        for item in plan:
+            if isinstance(item, dict):
+                normalized_plan.append((
+                    item.get("image", f"{item['id']}.jpg"),
+                    item.get("motion", default_motion),
+                    float(item.get("fraction", 1.0 / len(plan))),
+                ))
+            else:
+                normalized_plan.append((str(item[0]), str(item[1]), float(item[2])))
+
+    if normalized_plan and all((SCENES_DIR / img_name).exists() for img_name, _, _ in normalized_plan):
         shots = []
         allocated = 0
-        for idx, (img_name, mot, frac) in enumerate(plan):
-            f_cnt = (total_frames - allocated) if idx == len(plan) - 1 else max(12, int(round(total_frames * frac)))
+        for idx, (img_name, mot, frac) in enumerate(normalized_plan):
+            f_cnt = (total_frames - allocated) if idx == len(normalized_plan) - 1 else max(12, int(round(total_frames * frac)))
             t0 = allocated / FPS
             allocated += f_cnt
-            t1 = dur if idx == len(plan) - 1 else (allocated / FPS)
+            t1 = dur if idx == len(normalized_plan) - 1 else (allocated / FPS)
             shots.append((SCENES_DIR / img_name, mot, t0, t1, f_cnt))
         return shots
 
-    mot = "zoom_in_slow" if sid == "scene_01" else ("pan_left_to_right" if sid == "scene_02" else default_motion)
-    return [(SCENES_DIR / f"{sid}.jpg", mot, 0.0, dur, total_frames)]
+    img_name = scene.get("image", f"{sid}.jpg")
+    return [(SCENES_DIR / img_name, default_motion, 0.0, dur, total_frames)]
 
 
 def render_visual_track(
@@ -283,8 +276,9 @@ def render_visual_track(
     sid: str,
     shots: list[tuple[Path, str, float, float, int]],
     out_mp4: Path,
+    dissolve_frames: int = 0,
 ):
-    """Render single-shot or multi-subshot silky sub-pixel base video (with gentle cross-dissolve on scene_18)."""
+    """Render single-shot or multi-subshot silky sub-pixel base video."""
     cmd = [
         ffmpeg_bin, "-y",
         "-f", "rawvideo", "-vcodec", "rawvideo",
@@ -297,13 +291,13 @@ def render_visual_track(
     assert proc.stdin is not None
 
     loaded = [(Image.open(p).convert("RGB"), mot, f_cnt) for p, mot, _, _, f_cnt in shots]
-    dissolve_frames = 10 if (sid == "scene_18" and len(loaded) > 1) else 0
+    df = dissolve_frames if len(loaded) > 1 else 0
 
     for s_idx, (im, mot, f_cnt) in enumerate(loaded):
         for f in range(f_cnt):
             frame = _sample_subpixel_frame(im, mot, f, f_cnt)
-            if dissolve_frames and s_idx < len(loaded) - 1 and f >= f_cnt - dissolve_frames:
-                alpha = (f - (f_cnt - dissolve_frames) + 1) / (dissolve_frames + 1)
+            if df and s_idx < len(loaded) - 1 and f >= f_cnt - df:
+                alpha = (f - (f_cnt - df) + 1) / (df + 1)
                 next_im, next_mot, next_cnt = loaded[s_idx + 1]
                 next_frame = _sample_subpixel_frame(next_im, next_mot, 0, next_cnt)
                 frame = Image.blend(frame, next_frame, alpha)
@@ -320,15 +314,15 @@ def _split_interval_by_subshots(
     t0: float,
     t1: float,
     subshot_zones: list[tuple[float, float, str, str | None]],
-    pick_math: bool = False,
+    pick_badge: bool = False,
 ) -> list[tuple[float, float, str]]:
     """Split [t0, t1] across subshots and merge adjacent spans that share the exact same zone."""
     spans: list[tuple[float, float, str]] = []
-    for st0, st1, sz, mz in subshot_zones:
+    for st0, st1, sz, bz in subshot_zones:
         ov0 = max(t0, st0)
         ov1 = min(t1, st1)
         if ov1 - ov0 > 0.08:
-            z = (mz or "bottom_right") if pick_math else sz
+            z = (bz or "bottom_right") if pick_badge else sz
             if spans and spans[-1][2] == z and abs(spans[-1][1] - ov0) < 0.05:
                 spans[-1] = (spans[-1][0], ov1, z)
             else:
@@ -337,7 +331,7 @@ def _split_interval_by_subshots(
 
 
 def render_scene_worker(args_tuple) -> tuple[str, Path, float]:
-    ffmpeg_bin, scene, timing, tmp_dir_str, storyboard = args_tuple
+    ffmpeg_bin, scene, timing, tmp_dir_str, storyboard, is_first, is_last = args_tuple
     tmp_dir = Path(tmp_dir_str)
     sid = scene["id"]
     dur = float(timing["duration_sec"])
@@ -346,47 +340,48 @@ def render_scene_worker(args_tuple) -> tuple[str, Path, float]:
     out_mp4 = tmp_dir / f"{sid}_rendered.mp4"
     base_mp4 = tmp_dir / f"{sid}_base.mp4"
 
-    shots = get_subshot_schedule(sid, scene.get("motion", "zoom_in_gentle"), dur)
-    render_visual_track(ffmpeg_bin, sid, shots, base_mp4)
+    shots = get_subshot_schedule(scene, dur)
+    dissolve_frames = int(scene.get("subshot_dissolve_frames", 10 if is_last else 0))
+    render_visual_track(ffmpeg_bin, sid, shots, base_mp4, dissolve_frames=dissolve_frames)
 
-    # Resolve smart non-occluding (sub_zone, math_zone) for each subshot in this scene
-    m_cards = MATH_SLATE_CARDS.get(sid, [])
+    # Resolve smart non-occluding (sub_zone, badge_zone) for each subshot in this scene
+    cards = scene.get("overlay_cards") or OVERLAY_CARDS.get(sid, [])
     subshot_zones: list[tuple[float, float, str, str | None]] = []
     for img_path, _, st0, st1, _ in shots:
-        has_math = any(not (mc[3] * dur <= st0 + 0.15 or mc[2] * dur >= st1 - 0.15) for mc in m_cards)
-        has_title = (sid == "scene_01" and st0 < 5.7)
-        sz, mz = sl.get_zones_for_subshot(img_path, has_math=has_math, has_top_title=has_title)
-        subshot_zones.append((st0, st1, sz, mz))
+        has_badge = any(not (c[3] * dur <= st0 + 0.15 or c[2] * dur >= st1 - 0.15) for c in cards)
+        has_title = is_first and st0 < 5.7 and bool(storyboard.get("title"))
+        sz, bz = sl.get_zones_for_subshot(img_path, has_badge=has_badge, has_top_title=has_title)
+        subshot_zones.append((st0, st1, sz, bz))
 
     overlay_inputs = ["-i", str(base_mp4), "-i", str(audio_path)]
     filters = []
     cur_v = "[0:v]"
     in_idx = 2
 
-    if sid == "scene_01":
+    if is_first and storyboard.get("title"):
         title_png = tmp_dir / "title_overlay.png"
-        make_title_overlay(storyboard["title"], storyboard["subtitle"], title_png)
+        make_title_overlay(storyboard["title"], storyboard.get("subtitle", ""), title_png)
         overlay_inputs.extend(["-loop", "1", "-i", str(title_png)])
         filters.append(f"[{in_idx}:v]format=rgba,fade=t=in:st=0.3:d=0.8:alpha=1,fade=t=out:st=4.8:d=0.9:alpha=1[ttl]")
         filters.append(f"{cur_v}[ttl]overlay=0:0:shortest=1[v_ttl]")
         cur_v = "[v_ttl]"
         in_idx += 1
 
-    for m_idx, (eq_txt, lbl_txt, f_start, f_end) in enumerate(m_cards):
-        mt0 = round(dur * f_start, 2)
-        mt1 = round(dur * f_end, 2)
-        for sp_idx, (sp0, sp1, mzone) in enumerate(_split_interval_by_subshots(mt0, mt1, subshot_zones, pick_math=True)):
-            m_png = tmp_dir / f"{sid}_math_{m_idx}_{sp_idx}.png"
-            make_math_slate_png(eq_txt, lbl_txt, m_png, zone=mzone)
+    for b_idx, (headline_txt, lbl_txt, f_start, f_end) in enumerate(cards):
+        bt0 = round(dur * f_start, 2)
+        bt1 = round(dur * f_end, 2)
+        for sp_idx, (sp0, sp1, bzone) in enumerate(_split_interval_by_subshots(bt0, bt1, subshot_zones, pick_badge=True)):
+            b_png = tmp_dir / f"{sid}_badge_{b_idx}_{sp_idx}.png"
+            make_overlay_badge_png(headline_txt, lbl_txt, b_png, zone=bzone)
             fd = min(0.30, max(0.12, (sp1 - sp0) * 0.2))
-            overlay_inputs.extend(["-loop", "1", "-i", str(m_png)])
-            m_lbl = f"[mcard_{m_idx}_{sp_idx}]"
-            next_v = f"[v_m_{m_idx}_{sp_idx}]"
+            overlay_inputs.extend(["-loop", "1", "-i", str(b_png)])
+            b_lbl = f"[bcard_{b_idx}_{sp_idx}]"
+            next_v = f"[v_b_{b_idx}_{sp_idx}]"
             filters.append(
                 f"[{in_idx}:v]format=rgba,fade=t=in:st={sp0:.2f}:d={fd:.2f}:alpha=1,"
-                f"fade=t=out:st={max(sp0 + fd, sp1 - fd):.2f}:d={fd:.2f}:alpha=1{m_lbl}"
+                f"fade=t=out:st={max(sp0 + fd, sp1 - fd):.2f}:d={fd:.2f}:alpha=1{b_lbl}"
             )
-            filters.append(f"{cur_v}{m_lbl}overlay=0:0:shortest=1{next_v}")
+            filters.append(f"{cur_v}{b_lbl}overlay=0:0:shortest=1{next_v}")
             cur_v = next_v
             in_idx += 1
 
@@ -414,7 +409,7 @@ def render_scene_worker(args_tuple) -> tuple[str, Path, float]:
             c_dur = span * (len(chunk) / total_chars)
             c_end = min(dur - 0.15, c_cursor + c_dur)
             speaker_tag = spk if c_idx == 0 else "Narrator"
-            for sp_idx, (sp0, sp1, szone) in enumerate(_split_interval_by_subshots(c_cursor, c_end, subshot_zones, pick_math=False)):
+            for sp_idx, (sp0, sp1, szone) in enumerate(_split_interval_by_subshots(c_cursor, c_end, subshot_zones, pick_badge=False)):
                 sub_png = tmp_dir / f"{sid}_sub_{l_idx}_{c_idx}_{sp_idx}.png"
                 make_subtitle_png(chunk, speaker_tag, sub_png, zone=szone)
                 overlay_inputs.extend(["-i", str(sub_png)])
@@ -424,7 +419,9 @@ def render_scene_worker(args_tuple) -> tuple[str, Path, float]:
                 in_idx += 1
             c_cursor = c_end
 
-    fade_chain = f"fade=t=in:st=0:d=0.30,fade=t=out:st={max(0.0, dur - 0.30):.2f}:d=0.30,format=yuv420p"
+    fade_in = float(scene.get("fade_in", 0.25))
+    fade_out = float(scene.get("fade_out", 1.40 if is_last else 0.25))
+    fade_chain = f"fade=t=in:st=0:d={fade_in:.2f},fade=t=out:st={max(0.0, dur - fade_out):.2f}:d={fade_out:.2f},format=yuv420p"
     final_v = "[vout]"
     if filters:
         filters.append(f"{cur_v}{fade_chain}{final_v}")
@@ -452,47 +449,55 @@ def render_scene_worker(args_tuple) -> tuple[str, Path, float]:
     return sid, out_mp4, dur
 
 
-def stitch_scenes(ffmpeg_bin: str, scene_mp4s: list[Path], durations: list[float], out_mp4: Path):
+def stitch_scenes(ffmpeg_bin: str, scene_mp4s: list[Path], durations: list[float], out_mp4: Path, slug: str):
     total_dur = sum(durations)
     concat_list = out_mp4.parent / "_concat_list.txt"
     concat_list.write_text("\n".join(f"file '{p.resolve()}'" for p in scene_mp4s) + "\n", encoding="utf-8")
     raw_concat = out_mp4.parent / "_raw_concat.mp4"
-    hq_master = out_mp4.parent / "bordi_chikoo_storybook_hq_master_720p.mp4"
+    hq_master = out_mp4.parent / f"{slug}_hq_master_720p.mp4"
     try:
         subprocess.run(
             [ffmpeg_bin, "-y", "-f", "concat", "-safe", "0", "-i", str(concat_list), "-c", "copy", str(raw_concat)],
             check=True,
             capture_output=True,
         )
-        mix_fg = (
-            "[0:a]volume=1.08,asplit=2[narr][narr_sc];"
-            f"[1:a]atrim=0:{total_dur:.2f},afade=t=in:st=0:d=1.5,afade=t=out:st={max(0.0, total_dur - 2.5):.2f}:d=2.5,"
-            "equalizer=f=2200:t=q:w=1.2:g=-3.5,volume=0.16[bgm_raw];"
-            "[bgm_raw][narr_sc]sidechaincompress=threshold=0.02:ratio=6:attack=40:release=450[bgm_ducked];"
-            "[narr][bgm_ducked]amix=inputs=2:duration=first:dropout_transition=2,alimiter=limit=0.95[afinal]"
-        )
-        subprocess.run(
-            [
-                ffmpeg_bin, "-y",
-                "-i", str(raw_concat), "-i", str(BGM_PATH),
-                "-filter_complex", mix_fg,
-                "-map", "0:v", "-map", "[afinal]",
-                "-c:v", "copy",
-                "-c:a", "aac", "-b:a", "128k", "-ar", "44100",
-                "-movflags", "+faststart",
-                str(hq_master),
-            ],
-            check=True,
-            capture_output=True,
-        )
+        if BGM_PATH.exists():
+            mix_fg = (
+                "[0:a]volume=1.08,asplit=2[narr][narr_sc];"
+                f"[1:a]atrim=0:{total_dur:.2f},afade=t=in:st=0:d=1.5,afade=t=out:st={max(0.0, total_dur - 2.4):.2f}:d=2.4,"
+                "equalizer=f=2200:t=q:w=1.2:g=-3.5,volume=0.16[bgm_raw];"
+                "[bgm_raw][narr_sc]sidechaincompress=threshold=0.02:ratio=6:attack=40:release=450[bgm_ducked];"
+                "[narr][bgm_ducked]amix=inputs=2:duration=first:dropout_transition=2,alimiter=limit=0.95[afinal]"
+            )
+            subprocess.run(
+                [
+                    ffmpeg_bin, "-y",
+                    "-i", str(raw_concat), "-i", str(BGM_PATH),
+                    "-filter_complex", mix_fg,
+                    "-map", "0:v", "-map", "[afinal]",
+                    "-c:v", "copy",
+                    "-c:a", "aac", "-b:a", "128k", "-ar", "44100",
+                    "-movflags", "+faststart",
+                    str(hq_master),
+                ],
+                check=True,
+                capture_output=True,
+            )
+        else:
+            subprocess.run(
+                [ffmpeg_bin, "-y", "-i", str(raw_concat), "-c", "copy", "-movflags", "+faststart", str(hq_master)],
+                check=True,
+                capture_output=True,
+            )
         print(f"Saved crisp HQ 720p master ({hq_master.stat().st_size / (1024*1024):.1f} MB) -> {hq_master}", flush=True)
 
         # True 2-pass VBR encode for <20 MB shareable copy (NO tight VBV buffer choke -> sharp from Frame 1!)
-        target_total_kbps = int((18.6 * 8192) / max(60.0, total_dur))
-        v_kbps = max(240, target_total_kbps - 72)
+        a_kbps = 96
+        target_total_kbps = int((18.4 * 8192) / max(60.0, total_dur))
+        v_kbps = max(240, target_total_kbps - a_kbps)
         with tempfile.TemporaryDirectory() as ptd:
             passlog = str(Path(ptd) / "x264_2pass")
-            print(f"Running 2-pass VBR ({v_kbps}k video + 72k AAC) for crisp <20MB output...", flush=True)
+            print(f"Running 2-pass VBR ({v_kbps}k video + {a_kbps}k AAC) for crisp <20MB output...", flush=True)
             subprocess.run(
                 [
                     ffmpeg_bin, "-y", "-i", str(hq_master),
@@ -512,7 +517,7 @@ def stitch_scenes(ffmpeg_bin: str, scene_mp4s: list[Path], durations: list[float
                     "-b:v", f"{v_kbps}k", "-qcomp", "0.85", "-rc-lookahead", "60",
                     "-profile:v", "main", "-level", "3.1", "-pix_fmt", "yuv420p",
                     "-pass", "2", "-passlogfile", passlog,
-                    "-c:a", "aac", "-b:a", "72k", "-ar", "44100",
+                    "-c:a", "aac", "-b:a", f"{a_kbps}k", "-ar", "44100",
                     "-movflags", "+faststart",
                     str(out_mp4),
                 ],
@@ -537,17 +542,24 @@ def main():
     ffmpeg_bin = imageio_ffmpeg.get_ffmpeg_exe()
     storyboard = json.loads(STORYBOARD_PATH.read_text(encoding="utf-8"))
     timings = json.loads(TIMINGS_PATH.read_text(encoding="utf-8"))
+    all_scenes = storyboard["scenes"]
+    slug = storyboard.get("slug", "storybook")
 
     if args.scenes == "all":
-        selected = storyboard["scenes"]
+        selected = all_scenes
     else:
         lo, hi = [int(x) for x in args.scenes.split("-")]
-        selected = storyboard["scenes"][lo - 1 : hi]
+        selected = all_scenes[lo - 1 : hi]
 
-    out_path = Path(args.out) if args.out else OUTPUT_DIR / "bordi_chikoo_storybook_under20mb_crisp_720p.mp4"
+    first_id = all_scenes[0]["id"] if all_scenes else ""
+    last_id = all_scenes[-1]["id"] if all_scenes else ""
+    out_path = Path(args.out) if args.out else OUTPUT_DIR / f"{slug}_under20mb_720p.mp4"
 
     with tempfile.TemporaryDirectory() as td:
-        jobs = [(ffmpeg_bin, s, timings[s["id"]], td, storyboard) for s in selected]
+        jobs = [
+            (ffmpeg_bin, s, timings[s["id"]], td, storyboard, s["id"] == first_id, s["id"] == last_id)
+            for s in selected
+        ]
         results = {}
         print(f"Rendering {len(jobs)} scenes across {args.workers} parallel workers...", flush=True)
         with ProcessPoolExecutor(max_workers=args.workers) as pool:
@@ -559,8 +571,8 @@ def main():
 
         ordered_mp4s = [results[s["id"]][0] for s in selected]
         ordered_durs = [results[s["id"]][1] for s in selected]
-        print(f"Stitching {len(ordered_mp4s)} scenes with sidechain-ducked morning raga BGM...", flush=True)
-        stitch_scenes(ffmpeg_bin, ordered_mp4s, ordered_durs, out_path)
+        print(f"Stitching {len(ordered_mp4s)} scenes with sidechain-ducked BGM...", flush=True)
+        stitch_scenes(ffmpeg_bin, ordered_mp4s, ordered_durs, out_path, slug)
 
 
 if __name__ == "__main__":

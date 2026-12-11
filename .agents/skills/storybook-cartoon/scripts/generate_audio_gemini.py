@@ -1,6 +1,19 @@
 #!/usr/bin/env python3
-"""Generate studio-grade Indian-English storytelling narration via gemini-3.8-flash-tts
-and real coastal Indian acoustic background music via lyria-3.5."""
+"""Starter template for solo per-turn multi-voice storybook narration (`gemini-3.8-flash-tts`
+with automatic `429` fallback to `gemini-3.8-flash-lite-tts`) and original instrumental
+background music (`lyria-3.5`).
+
+Key Tier 1 practices baked in:
+  - 1 spoken turn per TTS API call (zero `<short pause>` tags, zero multi-turn batch splitting)
+  - Explicit BCP-47 `language` code in `speech_config`
+  - Automatic `429` rate-limit fallback to `gemini-3.8-flash-lite-tts`
+  - `lyria-3.5` called with `api_version="v1beta"` and `store=False`
+
+Usage:
+  python3 scripts/generate_audio_gemini.py all
+  python3 scripts/generate_audio_gemini.py music
+  python3 scripts/generate_audio_gemini.py tts [scene_01 scene_02 ...]
+"""
 
 import base64
 import json
@@ -18,62 +31,53 @@ AUDIO_DIR = PROJECT_DIR / "assets" / "audio"
 PARTS_DIR = AUDIO_DIR / "parts_gemini"
 ENV_PATH = PROJECT_DIR / ".env"
 
-# Prebuilt Gemini 3.8 TTS voices paired with warm Indian-English style direction
-SPEAKER_STYLES = {
+# Customize cast voices, BCP-47 language codes (e.g., "en-US", "en-GB", "en-IN"), and direction.
+# You can also override this dictionary under `"speaker_styles"` in `storyboard.json`.
+DEFAULT_SPEAKER_STYLES = {
     "Narrator": {
-        "voice": "Kore",
-        "language": "en-IN",
-        "atempo": 1.09,
-        "style": "Warm, lively Indian-English children's storybook narrator from Maharashtra, natural conversational pace, clear and engaging",
-    },
-    "Aai": {
         "voice": "Aoede",
-        "language": "en-IN",
-        "atempo": 1.06,
-        "style": "Warm, loving Indian mother from coastal Maharashtra speaking Indian-English naturally at conversational pace, gentle smile in voice",
+        "language": "en-US",
+        "atempo": 1.00,
+        "style": "Warm, expressive children's storybook narrator, steady natural conversational pace, clear and engaging",
     },
-    "Baba": {
+    "ChildA": {
+        "voice": "Leda",
+        "language": "en-US",
+        "atempo": 1.00,
+        "style": "Bright, curious 9-year-old girl speaking clearly and enthusiastically at a natural conversational pace",
+    },
+    "ChildB": {
+        "voice": "en-us-zeno",
+        "language": "en-US",
+        "atempo": 1.00,
+        "style": "Playful, cheerful 7-year-old boy speaking clearly at a natural conversational pace",
+    },
+    "Parent": {
         "voice": "Charon",
-        "language": "en-IN",
-        "atempo": 1.06,
-        "style": "Kind, warm Indian father from coastal Maharashtra speaking Indian-English naturally at conversational pace, affectionate and thoughtful",
-    },
-    "TeacherDeshmukh": {
-        "voice": "Puck",
-        "language": "en-IN",
-        "atempo": 1.06,
-        "style": "Energetic, slightly frazzled Indian village schoolteacher speaking Indian-English briskly with comedic exasperation",
-    },
-    "Boy": {
-        "voice": "Leda",
-        "language": "en-IN",
-        "atempo": 1.06,
-        "style": "Eager young Indian schoolboy speaking Indian-English brightly and excitedly at natural fast pace",
-    },
-    "Bindi": {
-        "voice": "Aoede",
-        "language": "en-IN",
-        "atempo": 1.08,
-        "style": "Playful, giggly 6-year-old Indian girl from Maharashtra speaking Indian-English cheerfully with warm laughter in her voice",
-    },
-    "Anandi": {
-        "voice": "Leda",
-        "language": "en-IN",
-        "atempo": 1.08,
-        "style": "Bright, curious, proud 8-year-old Indian girl from Maharashtra speaking authentic Indian-English clearly and enthusiastically at natural pace",
+        "language": "en-US",
+        "atempo": 1.00,
+        "style": "Kind, warm parent speaking gently and thoughtfully at a steady conversational pace",
     },
 }
 
+DEFAULT_BGM_PROMPT = (
+    "Purely instrumental warm acoustic children's storybook background score performed on "
+    "gentle acoustic guitar, soft piano, light celesta, and warm pizzicato strings. "
+    "Uplifting, cozy, playful, and heartwarming mood suitable under spoken storytelling. "
+    "No vocals, no singing, clean studio recording."
+)
+
 
 def load_api_key() -> str:
-    if os.environ.get("GEMINI_API_KEY"):
-        return os.environ["GEMINI_API_KEY"]
+    for var in ("GEMINI_API_KEY", "GEMINI_TTS_KEY", "GEMINI_API_KEY_BOOKMAKER", "GEMINI_BOOKMAKER_RAW_KEY"):
+        if os.environ.get(var):
+            return os.environ[var]
     if ENV_PATH.exists():
         for line in ENV_PATH.read_text(encoding="utf-8").splitlines():
             line = line.strip()
             if line.startswith("GEMINI_API_KEY="):
                 return line.split("=", 1)[1].strip().strip('"').strip("'")
-    raise SystemExit("GEMINI_API_KEY not found in env or .env")
+    raise SystemExit("GEMINI_API_KEY not found in environment or .env")
 
 
 def get_duration(ffmpeg_bin: str, media_path: Path) -> float:
@@ -125,34 +129,14 @@ def build_scene_wav(ffmpeg_bin: str, line_wavs: list[Path], out_wav: Path, lead_
     )
 
 
-def generate_tts(client: genai.Client, ffmpeg_bin: str, only_ids: set[str] | None):
-    PARTS_DIR.mkdir(parents=True, exist_ok=True)
-    storyboard = json.loads(STORYBOARD_PATH.read_text(encoding="utf-8"))
-    timings = {}
-
-    for scene in storyboard["scenes"]:
-        sid = scene["id"]
-        if only_ids and sid not in only_ids:
-            continue
-
-        lines = scene.get("narration", [])
-        line_wavs = []
-        line_timings = []
-        lead_pad = 1.5 if sid == "scene_01" else 0.45
-        tail_pad = 1.4 if sid == "scene_18" else 0.70
-        speaker_gap = 0.65
-
-        cursor = lead_pad
-        for idx, item in enumerate(lines):
-            speaker = item["speaker"]
-            text = item["text"]
-            cfg = SPEAKER_STYLES.get(speaker, SPEAKER_STYLES["Narrator"])
-            raw_wav = PARTS_DIR / f"{sid}_line_{idx:02d}_raw.wav"
-            clean_wav = PARTS_DIR / f"{sid}_line_{idx:02d}.wav"
-            print(f"[{sid}] TTS line {idx+1}/{len(lines)} ({speaker} / {cfg['voice']})...", flush=True)
-
+def synthesize_turn_with_fallback(client: genai.Client, text: str, cfg: dict) -> bytes:
+    """Synthesize one spoken turn with automatic 429 fallback from flash-tts to flash-lite-tts."""
+    models = ("gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts")
+    last_err: Exception | None = None
+    for idx, model in enumerate(models):
+        try:
             interaction = client.interactions.create(
-                model="gemini-3.8-flash-tts",
+                model=model,
                 input=[{
                     "type": "user_input",
                     "content": [{
@@ -166,12 +150,53 @@ def generate_tts(client: genai.Client, ffmpeg_bin: str, only_ids: set[str] | Non
                 }],
                 response_format={"type": "audio"},
                 generation_config={
-                    "speech_config": [{"voice": cfg["voice"], "language": cfg.get("language", "en-IN")}],
+                    "speech_config": [{"voice": cfg["voice"], "language": cfg.get("language", "en-US")}],
                 },
             )
             if not interaction.output_audio or not interaction.output_audio.data:
-                raise RuntimeError(f"[{sid}] line {idx} returned no output_audio!")
-            raw_wav.write_bytes(base64.b64decode(interaction.output_audio.data))
+                raise RuntimeError(f"{model} returned no output_audio")
+            return base64.b64decode(interaction.output_audio.data)
+        except Exception as err:
+            last_err = err
+            if idx == 0 and ("429" in str(err) or "RESOURCE_EXHAUSTED" in str(err)):
+                print(f"    [429] Falling back to {models[1]}...", flush=True)
+                continue
+            raise
+    raise RuntimeError(f"TTS failed after fallback: {last_err}")
+
+
+def generate_tts(client: genai.Client, ffmpeg_bin: str, only_ids: set[str] | None):
+    PARTS_DIR.mkdir(parents=True, exist_ok=True)
+    storyboard = json.loads(STORYBOARD_PATH.read_text(encoding="utf-8"))
+    speaker_styles = {**DEFAULT_SPEAKER_STYLES, **storyboard.get("speaker_styles", {})}
+    scenes = storyboard["scenes"]
+    timings = {}
+
+    for s_idx, scene in enumerate(scenes):
+        sid = scene["id"]
+        if only_ids and sid not in only_ids:
+            continue
+
+        lines = scene.get("narration", [])
+        line_wavs = []
+        line_timings = []
+        is_first = s_idx == 0
+        is_last = s_idx == len(scenes) - 1
+        lead_pad = scene.get("lead_pad", 1.4 if is_first else 0.45)
+        tail_pad = scene.get("tail_pad", 2.4 if is_last else 0.65)
+        speaker_gap = scene.get("speaker_gap", 0.65)
+
+        cursor = lead_pad
+        for idx, item in enumerate(lines):
+            speaker = item["speaker"]
+            text = item["text"]
+            cfg = speaker_styles.get(speaker, speaker_styles["Narrator"])
+            raw_wav = PARTS_DIR / f"{sid}_line_{idx:02d}_raw.wav"
+            clean_wav = PARTS_DIR / f"{sid}_line_{idx:02d}.wav"
+            print(f"[{sid}] TTS line {idx+1}/{len(lines)} ({speaker} / {cfg['voice']})...", flush=True)
+
+            audio_bytes = synthesize_turn_with_fallback(client, text, cfg)
+            raw_wav.write_bytes(audio_bytes)
             trim_and_normalize_wav(ffmpeg_bin, raw_wav, clean_wav, atempo=cfg.get("atempo", 1.0))
             dur = get_duration(ffmpeg_bin, clean_wav)
             line_wavs.append(clean_wav)
@@ -202,22 +227,21 @@ def generate_tts(client: genai.Client, ffmpeg_bin: str, only_ids: set[str] | Non
 
 
 def generate_music(client: genai.Client, ffmpeg_bin: str):
-    """Generate a single uplifting, gentle Indian morning raga (santoor & sitar) instrumental score
-    via Lyria 3.5 and loop it seamlessly across the full storybook runtime."""
-    prompt = (
-        "Purely instrumental gentle Indian classical morning raga (Raag Bhupali / Bilawal inspired) "
-        "performed on warm sparkling santoor and melodic sitar with a soft tanpura drone and light gentle tabla. "
-        "Bright, uplifting, cheerful, heartwarming coastal morning mood for a children's storybook. "
-        "No vocals, no singing, no melancholic or mellow minor chords, clean acoustic studio recording."
-    )
-    out_mp3 = AUDIO_DIR / "bgm_morning_raga.mp3"
+    """Generate an original instrumental score via Lyria 3.5 and loop it seamlessly into assets/audio/bgm.wav."""
+    prompt = DEFAULT_BGM_PROMPT
+    if STORYBOARD_PATH.exists():
+        sb = json.loads(STORYBOARD_PATH.read_text(encoding="utf-8"))
+        if sb.get("bgm_prompt"):
+            prompt = sb["bgm_prompt"]
+
+    out_mp3 = AUDIO_DIR / "bgm_raw.mp3"
     print(f"[Lyria 3.5] Generating {out_mp3.name}...", flush=True)
-    interaction = client.interactions.create(model="lyria-3.5", input=prompt)
+    interaction = client.interactions.create(model="lyria-3.5", input=prompt, store=False)
     audio_bytes = None
     if interaction.output_audio and interaction.output_audio.data:
         audio_bytes = base64.b64decode(interaction.output_audio.data)
     else:
-        for step in interaction.steps:
+        for step in interaction.steps or []:
             if step.type == "model_output":
                 for block in step.content or []:
                     if block.type == "audio" and block.data:
@@ -229,26 +253,26 @@ def generate_music(client: genai.Client, ffmpeg_bin: str):
     dur = get_duration(ffmpeg_bin, out_mp3)
     print(f"  -> Saved {out_mp3.name} ({dur:.1f}s)", flush=True)
 
-    # Loop smoothly with a 4s crossfade into bgm_coastal.wav (~460s)
-    bgm_out = AUDIO_DIR / "bgm_coastal.wav"
+    # Loop smoothly with a 4s crossfade into bgm.wav (~540s headroom)
+    bgm_out = AUDIO_DIR / "bgm.wav"
     fg = (
-        "[0:a]aresample=44100,aformat=channel_layouts=stereo,asplit=3[a0][a1][a2];"
+        "[0:a]aresample=44100,aformat=channel_layouts=stereo,asplit=4[a0][a1][a2][a3];"
         "[a0][a1]acrossfade=d=4.0:c1=tri:c2=tri[ab];"
-        "[ab][a2]acrossfade=d=4.0:c1=tri:c2=tri,atrim=0:460[out]"
+        "[ab][a2]acrossfade=d=4.0:c1=tri:c2=tri[abc];"
+        "[abc][a3]acrossfade=d=4.0:c1=tri:c2=tri,atrim=0:540[out]"
     )
     subprocess.run(
         [ffmpeg_bin, "-y", "-i", str(out_mp3), "-filter_complex", fg, "-map", "[out]", "-ar", "44100", "-ac", "2", str(bgm_out)],
         check=True,
         capture_output=True,
     )
-    print(f"Combined Lyria 3.5 Morning Raga BGM -> {bgm_out}")
+    print(f"Combined Lyria 3.5 BGM -> {bgm_out}")
 
 
 def main():
     AUDIO_DIR.mkdir(parents=True, exist_ok=True)
     ffmpeg_bin = imageio_ffmpeg.get_ffmpeg_exe()
-    api_key = load_api_key()
-    client = genai.Client(api_key=api_key, http_options={"api_version": "v1beta"})
+    client = genai.Client(api_key=load_api_key(), http_options={"api_version": "v1beta"})
 
     mode = sys.argv[1] if len(sys.argv) > 1 else "all"
     if mode == "music":

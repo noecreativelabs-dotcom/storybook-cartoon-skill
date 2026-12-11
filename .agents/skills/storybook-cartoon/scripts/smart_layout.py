@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
-"""Semantic + content-aware non-occluding layout solver for storybook captions and math/educational badges.
+"""Semantic + content-aware non-occluding layout solver for storybook captions and optional badges.
 
 Supports:
-  1. Cached semantic multimodal VLM zone selection (`assets/scenes/layout_zones.json`, generated via Gemini
-     vision or audited during storyboard review) so faces, slates, dust dots, food bowls, animals, thought
-     bubbles, and dream clouds are never covered.
-  2. Automatic computer-vision fallback (`choose_optimal_zones`) when a shot is not yet in `layout_zones.json`.
+  1. Cached semantic multimodal VLM zone selection (`assets/scenes/layout_zones.json`, generated via
+     Gemini vision or audited during storyboard review) so faces, key props, diagrams, animals,
+     thought bubbles, and dream clouds are never covered.
+  2. Automatic computer-vision fallback (`get_zones_for_subshot`) when a shot is not yet cached.
 """
 
 from __future__ import annotations
+
 import base64
 import json
-import os
 from pathlib import Path
+
 import numpy as np
 from PIL import Image, ImageFilter
 
@@ -28,7 +29,7 @@ SUBTITLE_ZONES = {
     "bottom_right": (44, "right", "bottom", 0.14),
 }
 
-MATH_ZONES = {
+BADGE_ZONES = {
     "bottom_right": ("right", "bottom", -0.22),
     "bottom_left": ("left", "bottom", -0.20),
     "bottom_center": ("center", "bottom", -0.20),
@@ -37,6 +38,8 @@ MATH_ZONES = {
     "top_right": ("right", "top", 0.08),
     "top_left": ("left", "top", 0.08),
 }
+# Backwards-compatible alias for older scripts
+MATH_ZONES = BADGE_ZONES
 
 
 def place_rect(bw: int, bh: int, x_mode: str, y_mode: str, margin_x: int = 26, margin_y: int = 16) -> tuple[int, int, int, int]:
@@ -98,65 +101,68 @@ def rect_cost(imp: np.ndarray, rect: tuple[int, int, int, int]) -> float:
 
 def get_zones_for_subshot(
     img_path: Path,
-    has_math: bool,
+    has_badge: bool = False,
     has_top_title: bool = False,
     cache_path: Path | None = None,
+    has_math: bool | None = None,
 ) -> tuple[str, str | None]:
-    """Return verified/VLM-cached (sub_zone, math_zone) for img_path, or compute via CV fallback."""
+    """Return verified/VLM-cached (sub_zone, badge_zone) for img_path, or compute via CV fallback."""
+    need_badge = has_badge if has_math is None else has_math
     cpath = cache_path or (img_path.parent / "layout_zones.json")
     if cpath.exists():
         data = json.loads(cpath.read_text(encoding="utf-8"))
         if img_path.name in data:
             entry = data[img_path.name]
             sz = entry.get("sub", "top_center")
-            mz = entry.get("math") if has_math else None
+            bz = (entry.get("badge") or entry.get("math")) if need_badge else None
             if has_top_title and sz.startswith("top"):
                 sz = "bottom_center"
-            if has_math and not mz:
-                mz = "bottom_right" if sz.startswith("top") else "top_right"
-            return sz, mz
+            if need_badge and not bz:
+                bz = "bottom_right" if sz.startswith("top") else "top_right"
+            return sz, bz
 
     # Offline CV fallback
     imp = compute_importance_map(img_path)
     tc_cost = 999.0 if has_top_title else (rect_cost(imp, place_rect(920, 88, "center", "top")) - 0.08)
     bc_cost = rect_cost(imp, place_rect(920, 88, "center", "bottom"))
     sz = "top_center" if tc_cost <= bc_cost else "bottom_center"
-    if not has_math:
+    if not need_badge:
         return sz, None
     srect = place_rect(920, 88, "center", "top" if sz == "top_center" else "bottom")
-    best_m = "bottom_right" if sz == "top_center" else "top_right"
-    best_mc = 1e9
-    for mzname, (mxm, mym, mbias) in MATH_ZONES.items():
-        mrect = place_rect(400, 96, mxm, mym)
-        if rects_overlap(srect, mrect, pad=14):
+    best_b = "bottom_right" if sz == "top_center" else "top_right"
+    best_bc = 1e9
+    for bzname, (bxm, bym, bbias) in BADGE_ZONES.items():
+        brect = place_rect(400, 96, bxm, bym)
+        if rects_overlap(srect, brect, pad=14):
             continue
-        mc = rect_cost(imp, mrect) + mbias
-        if mc < best_mc:
-            best_mc = mc
-            best_m = mzname
-    return sz, best_m
+        bc = rect_cost(imp, brect) + bbias
+        if bc < best_bc:
+            best_bc = bc
+            best_b = bzname
+    return sz, best_b
 
 
-def analyze_image_layout_vlm(client, img_path: Path, has_math: bool = False) -> dict:
-    """Use Gemini multimodal vision (`gemini-3.8-flash`) to pick non-occluding caption & math zones for new stories."""
+def analyze_image_layout_vlm(client, img_path: Path, has_badge: bool = False) -> dict:
+    """Use Gemini multimodal vision (`gemini-3.8-flash`) to pick non-occluding caption & badge zones."""
     b64 = base64.b64encode(img_path.read_bytes()).decode("ascii")
+    mime = "image/png" if img_path.suffix.lower() == ".png" else "image/jpeg"
     prompt = (
-        "Analyze this 16:9 storybook illustration to place a subtitle bar (and optional math badge) "
-        "WITHOUT covering any character face/head, chalkboard slate, dust-dot drawing, food dish, animal, "
-        "thought bubble, or dream cloud. Sky, upper tree leaves/branches, dark ceiling rafters, and bare dirt/floor "
+        "Analyze this 16:9 storybook illustration to place a subtitle bar (and optional educational badge) "
+        "WITHOUT covering any character face/head, chalkboard/diagram, key story prop, animal, "
+        "thought bubble, or dream cloud. Sky, upper foliage, dark ceilings, and bare floor "
         "strips are safe.\n"
         "Valid subtitle zones: top_center (preferred default if top strip is safe backdrop), bottom_center, "
         "top_left, top_right, bottom_left, bottom_right.\n"
-        "Valid math badge zones (must NOT overlap subtitle zone; prefer bottom_left/bottom_center/bottom_right "
+        "Valid badge zones (must NOT overlap subtitle zone; prefer bottom_left/bottom_center/bottom_right "
         "or upper_left_sky/upper_right_sky when subtitle is at top): bottom_left, bottom_center, bottom_right, "
         "upper_left_sky, upper_right_sky, top_left, top_right.\n"
-        f"Math badge needed on this shot: {has_math}.\n"
-        'Return ONLY compact JSON: {"sub": "<zone>", "math": "<zone_or_null>"}'
+        f"Badge needed on this shot: {has_badge}.\n"
+        'Return ONLY compact JSON: {"sub": "<zone>", "badge": "<zone_or_null>"}'
     )
     interaction = client.interactions.create(
         model="gemini-3.8-flash",
         input=[
-            {"type": "image", "data": b64, "mime_type": "image/jpeg"},
+            {"type": "image", "data": b64, "mime_type": mime},
             {"type": "text", "text": prompt},
         ],
     )
