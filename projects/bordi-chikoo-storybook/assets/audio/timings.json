@@ -1,0 +1,290 @@
+{
+  "scene_01": {
+    "wav": "assets/audio/scene_01.wav",
+    "duration_sec": 14.58,
+    "lines": [
+      {
+        "speaker": "Narrator",
+        "text": "In the late 1960s, on the golden coast of Bordi in Maharashtra, mornings always arrived with two kinds of music: the low, steady whoosh of the Arabian Sea just beyond the casuarina trees...",
+        "start": 1.4,
+        "end": 13.93
+      }
+    ]
+  },
+  "scene_02": {
+    "wav": "assets/audio/scene_02.wav",
+    "duration_sec": 21.08,
+    "lines": [
+      {
+        "speaker": "Narrator",
+        "text": "...and the lively chatter of four sisters walking down a red-earth lane. Anandi, who was eight, led the way with her wooden slate tucked under one arm. Behind her came six-year-old Bindi, skipping over cracks, four-year-old Chinti inspecting every pebble, and two-year-old Kunti trotting along holding tight to Anandi's hand.",
+        "start": 0.45,
+        "end": 20.43
+      }
+    ]
+  },
+  "scene_03": {
+    "wav": "assets/audio/scene_03.wav",
+    "duration_sec": 16.66,
+    "lines": [
+      {
+        "speaker": "Narrator",
+        "text": "Bordi was famous for its cool coastal air and sprawling orchards of chikoo\u2014round, brown-skinned fruits with sweet, grainy flesh that tasted like brown sugar and pears. Almost every family in the village tended chikoo trees, and Anandi's family was no exception.",
+        "start": 0.45,
+        "end": 16.01
+      }
+    ]
+  },
+  "scene_04": {
+    "wav": "assets/audio/scene_04.wav",
+    "duration_sec": 24.28,
+    "lines": [
+      {
+        "speaker": "Narrator",
+        "text": "Before they could visit the orchard, though, there was school. In the center of Bordi stood an enormous banyan tree, so old that its thick grey roots hung down like curtains from its wide branches, anchoring into the ground like extra trunks. Beneath its cool, green roof lay the village school\u2014no walls, no bells, just woven mats spread over swept earth.",
+        "start": 0.45,
+        "end": 23.63
+      }
+    ]
+  },
+  "scene_05": {
+    "wav": "assets/audio/scene_05.wav",
+    "duration_sec": 26.55,
+    "lines": [
+      {
+        "speaker": "Narrator",
+        "text": "Two teachers managed three classes at once in a whirlwind of cheerful chaos. Teacher Kulkarni stood near the main trunk with Anandi's oldest group, while Teacher Deshmukh moved between two mats by the east roots, teaching Bindi's middle group and Chinti's youngest beginners at the very same time. Because there were no walls, lessons floated through the air like dry leaves and tangled right into one another.",
+        "start": 0.45,
+        "end": 25.9
+      }
+    ]
+  },
+  "scene_06": {
+    "wav": "assets/audio/scene_06.wav",
+    "duration_sec": 6.29,
+    "lines": [
+      {
+        "speaker": "TeacherDeshmukh",
+        "text": "Draw five\u2014",
+        "start": 0.45,
+        "end": 1.58
+      },
+      {
+        "speaker": "Boy",
+        "text": "Sir, what did you ask us to calculate again?",
+        "start": 2.23,
+        "end": 5.64
+      }
+    ]
+  },
+  "scene_07": {
+    "wav": "assets/audio/scene_07.wav",
+    "duration_sec": 17.24,
+    "lines": [
+      {
+        "speaker": "Narrator",
+        "text": "Teacher Deshmukh let out an exasperated sigh, rubbed his forehead, and snapped toward the middle mat,",
+        "start": 0.45,
+        "end": 6.54
+      },
+      {
+        "speaker": "TeacherDeshmukh",
+        "text": "Three times five!",
+        "start": 7.19,
+        "end": 8.16
+      },
+      {
+        "speaker": "Narrator",
+        "text": "Then, spinning right back to the littlest ones without taking a breath, he added,",
+        "start": 8.81,
+        "end": 14.2
+      },
+      {
+        "speaker": "TeacherDeshmukh",
+        "text": "\u2014round chikoos and color them!",
+        "start": 14.85,
+        "end": 16.6
+      }
+    ]
+  },
+  "scene_08": {
+    "wav": "assets/audio/scene_08.wav",
+    "duration_sec": 25.82,
+    "lines": [
+      {
+        "speaker": "Narrator",
+        "text": "For one hilarious second, the mats froze. Chinti's four-year-olds stared at their tiny slates in alarm, wondering how on earth to multiply three times five. Meanwhile, Bindi's middle group began sketching lumpy brown chikoos instead of doing sums! Then Bindi burst out giggling and whispered to her row,",
+        "start": 0.45,
+        "end": 18.68
+      },
+      {
+        "speaker": "Bindi",
+        "text": "Silly! 'Three times five' was for us\u2014the chikoos are for Chinti's mat!",
+        "start": 19.33,
+        "end": 25.17
+      }
+    ]
+  },
+  "scene_09": {
+    "wav": "assets/audio/scene_09.wav",
+    "duration_sec": 20.09,
+    "lines": [
+      {
+        "speaker": "Narrator",
+        "text": "With a chorus of 'Ohhh!' and stifled laughs, Bindi's group wiped their slates and solved three times five, Chinti's group happily drew five round chikoos, and Anandi's group turned back to Teacher Kulkarni\u2014while toddler Kunti proudly held up a slate covered in chalk squiggles as if she had solved everything.",
+        "start": 0.45,
+        "end": 19.44
+      }
+    ]
+  },
+  "scene_10": {
+    "wav": "assets/audio/scene_10.wav",
+    "duration_sec": 22.35,
+    "lines": [
+      {
+        "speaker": "Narrator",
+        "text": "Just before the midday sun climbed high enough to warm the packed dirt, Aai, their mother, appeared at the edge of the courtyard. She carried a woven basket covered with a clean cotton cloth and a shiny brass tiffin box. On days when the orchard needed tending, Aai brought the girls straight out to meet Baba.",
+        "start": 0.45,
+        "end": 21.7
+      }
+    ]
+  },
+  "scene_11": {
+    "wav": "assets/audio/scene_11.wav",
+    "duration_sec": 15.18,
+    "lines": [
+      {
+        "speaker": "Narrator",
+        "text": "The orchard was a quiet, shady world. Rows of leafy chikoo trees stretched in neat, straight lines, their glossy dark-green leaves rustling in the sea breeze, with small round chikoos hanging in clusters beneath the branches.",
+        "start": 0.45,
+        "end": 14.53
+      }
+    ]
+  },
+  "scene_12": {
+    "wav": "assets/audio/scene_12.wav",
+    "duration_sec": 29.58,
+    "lines": [
+      {
+        "speaker": "Narrator",
+        "text": "Aai spread a large cloth mat between two rows of trees, and Baba joined them, wiping sweat from his forehead with his shoulder towel. They opened the tiffin to warm jowar bhakri, spicy potato sabzi, tangy lime pickle, and sweet buttermilk in steel tumblers. For dessert, Baba split ripe chikoos right off a low branch\u2014and Kunti ended up with sticky chikoo smudges on both cheeks, making Chinti laugh so hard she nearly spilled her buttermilk.",
+        "start": 0.45,
+        "end": 28.93
+      }
+    ]
+  },
+  "scene_13": {
+    "wav": "assets/audio/scene_13.wav",
+    "duration_sec": 23.49,
+    "lines": [
+      {
+        "speaker": "Narrator",
+        "text": "Later that evening, after the lamps were lit on the front veranda and the sea breeze turned cool, Aai and Baba sat together shelling groundnuts while Anandi practiced on her slate. Neither Aai nor Baba had ever been able to attend school as children, though Baba knew every coastal wind and Aai knew just when a chikoo was ripe.",
+        "start": 0.45,
+        "end": 22.84
+      }
+    ]
+  },
+  "scene_14": {
+    "wav": "assets/audio/scene_14.wav",
+    "duration_sec": 20.43,
+    "lines": [
+      {
+        "speaker": "Baba",
+        "text": "Tell us, Anandi. What did you learn under the banyan today?",
+        "start": 0.45,
+        "end": 4.04
+      },
+      {
+        "speaker": "Anandi",
+        "text": "We learned multiplication! It's a fast way to count when things are in equal groups, instead of counting one by one.",
+        "start": 4.69,
+        "end": 12.65
+      },
+      {
+        "speaker": "Aai",
+        "text": "That sounds handy for chalk and slates. Could something like that help us out in the orchard?",
+        "start": 13.3,
+        "end": 19.78
+      }
+    ]
+  },
+  "scene_15": {
+    "wav": "assets/audio/scene_15.wav",
+    "duration_sec": 24.06,
+    "lines": [
+      {
+        "speaker": "Narrator",
+        "text": "Anandi picked up a dry twig and smoothed a patch of dust near the veranda steps.",
+        "start": 0.45,
+        "end": 6.44
+      },
+      {
+        "speaker": "Anandi",
+        "text": "Look, Baba. In our west plot, the chikoo trees are planted in 5 even rows, with 6 trees in every row. Instead of counting each tree one by one, you multiply 5 times 6, and you know right away there are 30 trees.",
+        "start": 7.09,
+        "end": 23.41
+      }
+    ]
+  },
+  "scene_16": {
+    "wav": "assets/audio/scene_16.wav",
+    "duration_sec": 22.82,
+    "lines": [
+      {
+        "speaker": "Baba",
+        "text": "True enough. Now what about harvest time?",
+        "start": 0.45,
+        "end": 3.12
+      },
+      {
+        "speaker": "Anandi",
+        "text": "Well, if each of those 30 trees gives about 4 baskets of chikoos, you multiply 30 times 4\u2014around 120 baskets of fruit!",
+        "start": 3.77,
+        "end": 13.19
+      },
+      {
+        "speaker": "Aai",
+        "text": "One hundred and twenty baskets! If we don't pick them quickly, the bats and squirrels will feast before we reach the market.",
+        "start": 13.84,
+        "end": 22.17
+      }
+    ]
+  },
+  "scene_17": {
+    "wav": "assets/audio/scene_17.wav",
+    "duration_sec": 22.13,
+    "lines": [
+      {
+        "speaker": "Anandi",
+        "text": "One good picker fills about 15 baskets a day. If we hire 8 workers, 8 times 15 equals 120 baskets\u2014so the whole plot gets picked in a single day!",
+        "start": 0.45,
+        "end": 11.7
+      },
+      {
+        "speaker": "Baba",
+        "text": "Thirty trees, one hundred and twenty baskets, eight workers. No guessing, no running short of baskets, and no fruit left spoiling on the branches.",
+        "start": 12.35,
+        "end": 21.48
+      }
+    ]
+  },
+  "scene_18": {
+    "wav": "assets/audio/scene_18.wav",
+    "duration_sec": 23.3,
+    "lines": [
+      {
+        "speaker": "Aai",
+        "text": "Tomorrow, when you sit under that noisy banyan tree, listen extra closely. Your slate is already helping our orchard grow.",
+        "start": 0.45,
+        "end": 8.04
+      },
+      {
+        "speaker": "Narrator",
+        "text": "Anandi grinned, tucking her slate safely beside her pillow that night. Under the banyan tree, the lessons might sound like a joyful jumble\u2014but out between the rows of chikoo trees, every number had a place.",
+        "start": 8.69,
+        "end": 21.99
+      }
+    ]
+  }
+}

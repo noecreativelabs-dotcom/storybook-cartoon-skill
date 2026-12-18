@@ -1,0 +1,722 @@
+{
+  "title": "Under the Banyan, Between the Trees",
+  "subtitle": "A Bordi Village Story",
+  "aspect_ratio": "16:9",
+  "resolution": "1280x720",
+  "target_duration_sec": 260,
+  "references": [
+    {
+      "id": "ref_four_sisters",
+      "path": "assets/references/ref_four_sisters.jpg",
+      "description": "Character lineup sheet: Anandi (8), Bindi (6), Chinti (4), Kunti (2)"
+    },
+    {
+      "id": "ref_adults_teachers",
+      "path": "assets/references/ref_adults_teachers.jpg",
+      "description": "Character sheet: Aai, Baba, Teacher Kulkarni, Teacher Deshmukh"
+    },
+    {
+      "id": "ref_bordi_coastal_lane",
+      "path": "assets/references/ref_bordi_coastal_lane.jpg",
+      "description": "Environment: Late-1960s Bordi red-earth lane, casuarina trees, Arabian Sea"
+    },
+    {
+      "id": "ref_banyan_school",
+      "path": "assets/references/ref_banyan_school.jpg",
+      "description": "Environment: Giant banyan tree school with aerial roots and woven mats"
+    },
+    {
+      "id": "ref_chikoo_orchard",
+      "path": "assets/references/ref_chikoo_orchard.jpg",
+      "description": "Environment: Shady chikoo orchard rows and picnic lunch mat"
+    },
+    {
+      "id": "ref_evening_veranda",
+      "path": "assets/references/ref_evening_veranda.jpg",
+      "description": "Environment: Veranda at dusk lit by kerosene lantern, groundnuts, orchard silhouette"
+    },
+    {
+      "id": "ref_parents_only",
+      "path": "assets/references/ref_parents_only.jpg",
+      "description": "Split character sheet: Aai & Baba only (prevents parents photobombing school scenes)"
+    },
+    {
+      "id": "ref_teachers_only",
+      "path": "assets/references/ref_teachers_only.jpg",
+      "description": "Split character sheet: Teacher Kulkarni & Teacher Deshmukh only (prevents teachers photobombing home/orchard scenes)"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "scene_01",
+      "type": "clip",
+      "duration_sec": 14.58,
+      "music_mood": "morning_coastal",
+      "refs": [
+        "ref_bordi_coastal_lane"
+      ],
+      "narration": [
+        {
+          "speaker": "Narrator",
+          "text": "In the late 1960s, on the golden coast of Bordi in Maharashtra, mornings always arrived with two kinds of music: the low, steady whoosh of the Arabian Sea just beyond the casuarina trees..."
+        }
+      ],
+      "visual_prompt": "Golden 1960s morning in coastal Bordi, Maharashtra. Tall feathery casuarina trees swaying gently in a sea breeze over a red laterite earth lane, sparkling Arabian Sea beyond. Warm hand-painted watercolor storybook cartoon style, soft sunlight.",
+      "subshots": [
+        {
+          "image": "assets/scenes/scene_01.jpg",
+          "motion": "zoom_in_slow",
+          "fraction": 1.0,
+          "sub_zone": "bottom_center",
+          "math_zone": null
+        }
+      ],
+      "math_cards": []
+    },
+    {
+      "id": "scene_02",
+      "type": "clip",
+      "duration_sec": 21.08,
+      "music_mood": "morning_coastal",
+      "refs": [
+        "ref_four_sisters",
+        "ref_bordi_coastal_lane"
+      ],
+      "narration": [
+        {
+          "speaker": "Narrator",
+          "text": "...and the lively chatter of four sisters walking down a red-earth lane. Anandi, who was eight, led the way with her wooden slate tucked under one arm. Behind her came six-year-old Bindi, skipping over cracks, four-year-old Chinti inspecting every pebble, and two-year-old Kunti trotting along holding tight to Anandi's hand."
+        }
+      ],
+      "visual_prompt": "Animated storybook shot of the four sisters from the reference sheet walking down the red-earth Bordi lane in morning sunlight: Anandi (8) leading with wooden slate under her arm holding little Kunti's (2) hand, Bindi (6) joyfully skipping behind, Chinti (4) crouching playfully to look at a pebble.",
+      "subshots": [
+        {
+          "image": "assets/scenes/scene_02.jpg",
+          "motion": "pan_left_to_right",
+          "fraction": 1.0,
+          "sub_zone": "top_center",
+          "math_zone": null
+        }
+      ],
+      "math_cards": []
+    },
+    {
+      "id": "scene_03",
+      "type": "ken_burns",
+      "motion": "zoom_in_slow",
+      "duration_sec": 16.66,
+      "music_mood": "morning_coastal",
+      "refs": [
+        "ref_chikoo_orchard"
+      ],
+      "narration": [
+        {
+          "speaker": "Narrator",
+          "text": "Bordi was famous for its cool coastal air and sprawling orchards of chikoo—round, brown-skinned fruits with sweet, grainy flesh that tasted like brown sugar and pears. Almost every family in the village tended chikoo trees, and Anandi's family was no exception."
+        }
+      ],
+      "visual_prompt": "Lush illustrated view of a 1960s Bordi chikoo orchard in warm morning sunlight: clusters of plump round brown chikoo fruits hanging among glossy dark-green leaves, dappled sea breeze light, hand-painted watercolor storybook style.",
+      "subshots": [
+        {
+          "image": "assets/scenes/scene_03.jpg",
+          "motion": "zoom_in_slow",
+          "fraction": 1.0,
+          "sub_zone": "top_center",
+          "math_zone": null
+        }
+      ],
+      "math_cards": []
+    },
+    {
+      "id": "scene_04",
+      "type": "ken_burns",
+      "motion": "pan_down_reveal",
+      "duration_sec": 24.28,
+      "music_mood": "banyan_school",
+      "refs": [
+        "ref_banyan_school"
+      ],
+      "narration": [
+        {
+          "speaker": "Narrator",
+          "text": "Before they could visit the orchard, though, there was school. In the center of Bordi stood an enormous banyan tree, so old that its thick grey roots hung down like curtains from its wide branches, anchoring into the ground like extra trunks. Beneath its cool, green roof lay the village school—no walls, no bells, just woven mats spread over swept earth."
+        }
+      ],
+      "visual_prompt": "Wide majestic storybook illustration of the enormous ancient banyan tree in Bordi center, thick curtain-like grey aerial roots anchoring into swept red earth, woven palm mats arranged neatly beneath the emerald leaf canopy with children's wooden slates.",
+      "subshots": [
+        {
+          "image": "assets/scenes/scene_04.jpg",
+          "motion": "pan_down_reveal",
+          "fraction": 1.0,
+          "sub_zone": "top_center",
+          "math_zone": null
+        }
+      ],
+      "math_cards": []
+    },
+    {
+      "id": "scene_05",
+      "type": "ken_burns",
+      "motion": "pan_left_to_right",
+      "duration_sec": 26.55,
+      "music_mood": "banyan_school",
+      "refs": [
+        "ref_four_sisters",
+        "ref_adults_teachers",
+        "ref_banyan_school"
+      ],
+      "narration": [
+        {
+          "speaker": "Narrator",
+          "text": "Two teachers managed three classes at once in a whirlwind of cheerful chaos. Teacher Kulkarni stood near the main trunk with Anandi's oldest group, while Teacher Deshmukh moved between two mats by the east roots, teaching Bindi's middle group and Chinti's youngest beginners at the very same time. Because there were no walls, lessons floated through the air like dry leaves and tangled right into one another."
+        }
+      ],
+      "visual_prompt": "Lively wide view under the banyan tree school: Teacher Kulkarni with glasses teaching Anandi's older group by the main trunk on the left, Teacher Deshmukh moving between Bindi's middle mat and Chinti's little mat near the east roots on the right, subtle whimsical floating chalk-letters and dry leaves drifting in the dappled air.",
+      "subshots": [
+        {
+          "image": "assets/scenes/scene_05.jpg",
+          "motion": "pan_left_to_right",
+          "fraction": 1.0,
+          "sub_zone": "top_center",
+          "math_zone": null
+        }
+      ],
+      "math_cards": []
+    },
+    {
+      "id": "scene_06",
+      "type": "clip",
+      "duration_sec": 6.29,
+      "music_mood": "playful_comedy",
+      "refs": [
+        "ref_four_sisters",
+        "ref_adults_teachers",
+        "ref_banyan_school"
+      ],
+      "narration": [
+        {
+          "speaker": "TeacherDeshmukh",
+          "text": "Draw five—"
+        },
+        {
+          "speaker": "Boy",
+          "text": "Sir, what did you ask us to calculate again?"
+        }
+      ],
+      "visual_prompt": "Under the banyan tree mats, Teacher Deshmukh leans kindly over four-year-old Chinti's beginner mat holding up five fingers, when a boy on Bindi's middle mat behind him pops his hand high up in the air calling out. Expressive warm 2D cartoon animation.",
+      "subshots": [
+        {
+          "image": "assets/scenes/scene_06a.jpg",
+          "motion": "zoom_in_gentle",
+          "fraction": 0.45,
+          "sub_zone": "top_center",
+          "math_zone": null
+        },
+        {
+          "image": "assets/scenes/scene_06b.jpg",
+          "motion": "zoom_in_gentle",
+          "fraction": 0.55,
+          "sub_zone": "top_center",
+          "math_zone": null
+        }
+      ],
+      "math_cards": []
+    },
+    {
+      "id": "scene_07",
+      "type": "clip",
+      "duration_sec": 17.24,
+      "music_mood": "playful_comedy",
+      "refs": [
+        "ref_four_sisters",
+        "ref_adults_teachers",
+        "ref_banyan_school"
+      ],
+      "narration": [
+        {
+          "speaker": "Narrator",
+          "text": "Teacher Deshmukh let out an exasperated sigh, rubbed his forehead, and snapped toward the middle mat,"
+        },
+        {
+          "speaker": "TeacherDeshmukh",
+          "text": "Three times five!"
+        },
+        {
+          "speaker": "Narrator",
+          "text": "Then, spinning right back to the littlest ones without taking a breath, he added,"
+        },
+        {
+          "speaker": "TeacherDeshmukh",
+          "text": "—round chikoos and color them!"
+        }
+      ],
+      "visual_prompt": "Comedic animated cartoon shot: Teacher Deshmukh rubs his forehead with an exasperated sigh, points briskly toward Bindi's middle mat, then spins right back toward Chinti's tiny mat gesturing round fruit shapes while both mats freeze wide-eyed.",
+      "subshots": [
+        {
+          "image": "assets/scenes/scene_07a.jpg",
+          "motion": "zoom_in_gentle",
+          "fraction": 0.48,
+          "sub_zone": "top_center",
+          "math_zone": "bottom_center"
+        },
+        {
+          "image": "assets/scenes/scene_07b.jpg",
+          "motion": "zoom_in_gentle",
+          "fraction": 0.52,
+          "sub_zone": "top_center",
+          "math_zone": "bottom_center"
+        }
+      ],
+      "math_cards": [
+        {
+          "equation": "3 × 5 = ?",
+          "label": "Middle Class Sum",
+          "start_frac": 0.3,
+          "end_frac": 0.92
+        }
+      ]
+    },
+    {
+      "id": "scene_08",
+      "type": "ken_burns",
+      "motion": "zoom_in_gentle",
+      "duration_sec": 25.82,
+      "music_mood": "playful_comedy",
+      "refs": [
+        "ref_four_sisters",
+        "ref_banyan_school"
+      ],
+      "narration": [
+        {
+          "speaker": "Narrator",
+          "text": "For one hilarious second, the mats froze. Chinti's four-year-olds stared at their tiny slates in alarm, wondering how on earth to multiply three times five. Meanwhile, Bindi's middle group began sketching lumpy brown chikoos instead of doing sums! Then Bindi burst out giggling and whispered to her row,"
+        },
+        {
+          "speaker": "Bindi",
+          "text": "Silly! 'Three times five' was for us—the chikoos are for Chinti's mat!"
+        }
+      ],
+      "visual_prompt": "Split-focus comic storybook illustration on the woven mats: four-year-old Chinti staring in bewildered alarm at her tiny slate while kids on Bindi's row sketch lumpy brown chikoos, and Bindi bursts out giggling covering her mouth as she leans to whisper to her classmates.",
+      "subshots": [
+        {
+          "image": "assets/scenes/scene_08a.jpg",
+          "motion": "zoom_in_gentle",
+          "fraction": 0.44,
+          "sub_zone": "top_center",
+          "math_zone": null
+        },
+        {
+          "image": "assets/scenes/scene_08b.jpg",
+          "motion": "zoom_in_gentle",
+          "fraction": 0.56,
+          "sub_zone": "top_center",
+          "math_zone": "bottom_left"
+        }
+      ],
+      "math_cards": [
+        {
+          "equation": "3 × 5 = 15",
+          "label": "Bindi's Row",
+          "start_frac": 0.52,
+          "end_frac": 0.95
+        }
+      ]
+    },
+    {
+      "id": "scene_09",
+      "type": "ken_burns",
+      "motion": "zoom_out_warm",
+      "duration_sec": 20.09,
+      "music_mood": "playful_comedy",
+      "refs": [
+        "ref_four_sisters",
+        "ref_adults_teachers",
+        "ref_banyan_school"
+      ],
+      "narration": [
+        {
+          "speaker": "Narrator",
+          "text": "With a chorus of 'Ohhh!' and stifled laughs, Bindi's group wiped their slates and solved three times five, Chinti's group happily drew five round chikoos, and Anandi's group turned back to Teacher Kulkarni—while toddler Kunti proudly held up a slate covered in chalk squiggles as if she had solved everything."
+        }
+      ],
+      "visual_prompt": "Joyful warm storybook scene under the banyan tree: Bindi's row laughing and writing numbers, Chinti's row happily drawing five round chikoos, Anandi studying attentively near Teacher Kulkarni, and right in the foreground two-year-old Kunti beaming proudly holding up a slate covered in wild white chalk squiggles while sparrows hop nearby.",
+      "subshots": [
+        {
+          "image": "assets/scenes/scene_09.jpg",
+          "motion": "zoom_out_warm",
+          "fraction": 1.0,
+          "sub_zone": "top_center",
+          "math_zone": null
+        }
+      ],
+      "math_cards": []
+    },
+    {
+      "id": "scene_10",
+      "type": "ken_burns",
+      "motion": "pan_right",
+      "duration_sec": 22.35,
+      "music_mood": "orchard_afternoon",
+      "refs": [
+        "ref_adults_teachers",
+        "ref_banyan_school"
+      ],
+      "narration": [
+        {
+          "speaker": "Narrator",
+          "text": "Just before the midday sun climbed high enough to warm the packed dirt, Aai, their mother, appeared at the edge of the courtyard. She carried a woven basket covered with a clean cotton cloth and a shiny brass tiffin box. On days when the orchard needed tending, Aai brought the girls straight out to meet Baba."
+        }
+      ],
+      "visual_prompt": "Golden midday sunlight at the edge of the banyan courtyard: Aai in her earthy terracotta cotton sari smiling warmly, holding a cloth-covered woven basket and a gleaming stacked brass tiffin carrier, as the four sisters gather their slates excitedly to walk with her.",
+      "subshots": [
+        {
+          "image": "assets/scenes/scene_10.jpg",
+          "motion": "pan_right",
+          "fraction": 1.0,
+          "sub_zone": "top_center",
+          "math_zone": null
+        }
+      ],
+      "math_cards": []
+    },
+    {
+      "id": "scene_11",
+      "type": "ken_burns",
+      "motion": "pan_forward",
+      "duration_sec": 15.18,
+      "music_mood": "orchard_afternoon",
+      "refs": [
+        "ref_chikoo_orchard"
+      ],
+      "narration": [
+        {
+          "speaker": "Narrator",
+          "text": "The orchard was a quiet, shady world. Rows of leafy chikoo trees stretched in neat, straight lines, their glossy dark-green leaves rustling in the sea breeze, with small round chikoos hanging in clusters beneath the branches."
+        }
+      ],
+      "visual_prompt": "Serene wide storybook illustration inside the chikoo orchard: neat straight rows of lush chikoo trees stretching into dappled coastal shade, glossy dark-green leaves, clusters of round brown chikoos tucked beneath the branches.",
+      "subshots": [
+        {
+          "image": "assets/scenes/scene_11.jpg",
+          "motion": "pan_forward",
+          "fraction": 1.0,
+          "sub_zone": "top_center",
+          "math_zone": null
+        }
+      ],
+      "math_cards": []
+    },
+    {
+      "id": "scene_12",
+      "type": "clip",
+      "duration_sec": 29.58,
+      "music_mood": "orchard_afternoon",
+      "refs": [
+        "ref_four_sisters",
+        "ref_adults_teachers",
+        "ref_chikoo_orchard"
+      ],
+      "narration": [
+        {
+          "speaker": "Narrator",
+          "text": "Aai spread a large cloth mat between two rows of trees, and Baba joined them, wiping sweat from his forehead with his shoulder towel. They opened the tiffin to warm jowar bhakri, spicy potato sabzi, tangy lime pickle, and sweet buttermilk in steel tumblers. For dessert, Baba split ripe chikoos right off a low branch—and Kunti ended up with sticky chikoo smudges on both cheeks, making Chinti laugh so hard she nearly spilled her buttermilk."
+        }
+      ],
+      "visual_prompt": "Heartwarming animated orchard picnic on a cloth mat between chikoo rows: Aai and Baba smiling with the brass tiffin open (bhakri, sabzi, steel tumblers), Baba splitting open ripe brown chikoos, toddler Kunti grinning happily with sticky brown chikoo smudges on both cheeks as Chinti laughs beside her steel tumbler.",
+      "subshots": [
+        {
+          "image": "assets/scenes/scene_12.jpg",
+          "motion": "zoom_in_gentle",
+          "fraction": 0.32,
+          "sub_zone": "top_center",
+          "math_zone": null
+        },
+        {
+          "image": "assets/scenes/scene_12b.jpg",
+          "motion": "zoom_in_slow",
+          "fraction": 0.32,
+          "sub_zone": "top_center",
+          "math_zone": null
+        },
+        {
+          "image": "assets/scenes/scene_12c.jpg",
+          "motion": "zoom_in_gentle",
+          "fraction": 0.36,
+          "sub_zone": "bottom_center",
+          "math_zone": null
+        }
+      ],
+      "math_cards": []
+    },
+    {
+      "id": "scene_13",
+      "type": "ken_burns",
+      "motion": "zoom_in_gentle",
+      "duration_sec": 23.49,
+      "music_mood": "evening_veranda",
+      "refs": [
+        "ref_four_sisters",
+        "ref_adults_teachers",
+        "ref_evening_veranda"
+      ],
+      "narration": [
+        {
+          "speaker": "Narrator",
+          "text": "Later that evening, after the lamps were lit on the front veranda and the sea breeze turned cool, Aai and Baba sat together shelling groundnuts while Anandi practiced on her slate. Neither Aai nor Baba had ever been able to attend school as children, though Baba knew every coastal wind and Aai knew just when a chikoo was ripe."
+        }
+      ],
+      "visual_prompt": "Cozy twilight storybook scene on the wooden-pillared village veranda: warm amber glow of a kerosene hurricane lantern illuminating Aai and Baba shelling groundnuts into a brass bowl, eight-year-old Anandi sitting beside them practicing numbers on her wooden slate, dark silhouettes of chikoo trees beyond.",
+      "subshots": [
+        {
+          "image": "assets/scenes/scene_13.jpg",
+          "motion": "zoom_in_gentle",
+          "fraction": 1.0,
+          "sub_zone": "top_center",
+          "math_zone": null
+        }
+      ],
+      "math_cards": []
+    },
+    {
+      "id": "scene_14",
+      "type": "ken_burns",
+      "motion": "zoom_in_slow",
+      "duration_sec": 20.43,
+      "music_mood": "evening_veranda",
+      "refs": [
+        "ref_four_sisters",
+        "ref_adults_teachers",
+        "ref_evening_veranda"
+      ],
+      "narration": [
+        {
+          "speaker": "Baba",
+          "text": "Tell us, Anandi. What did you learn under the banyan today?"
+        },
+        {
+          "speaker": "Anandi",
+          "text": "We learned multiplication! It's a fast way to count when things are in equal groups, instead of counting one by one."
+        },
+        {
+          "speaker": "Aai",
+          "text": "That sounds handy for chalk and slates. Could something like that help us out in the orchard?"
+        }
+      ],
+      "visual_prompt": "Close warm evening veranda illustration lit by golden lantern light: Baba resting his hands kindly on his knees leaning toward Anandi, Anandi sitting up with bright excited eyes holding her slate, Aai smiling curiously over the groundnuts.",
+      "subshots": [
+        {
+          "image": "assets/scenes/scene_14.jpg",
+          "motion": "zoom_in_slow",
+          "fraction": 1.0,
+          "sub_zone": "top_center",
+          "math_zone": null
+        }
+      ],
+      "math_cards": []
+    },
+    {
+      "id": "scene_15",
+      "type": "clip",
+      "duration_sec": 24.06,
+      "music_mood": "evening_veranda",
+      "refs": [
+        "ref_four_sisters",
+        "ref_adults_teachers",
+        "ref_evening_veranda"
+      ],
+      "narration": [
+        {
+          "speaker": "Narrator",
+          "text": "Anandi picked up a dry twig and smoothed a patch of dust near the veranda steps."
+        },
+        {
+          "speaker": "Anandi",
+          "text": "Look, Baba. In our west plot, the chikoo trees are planted in 5 even rows, with 6 trees in every row. Instead of counting each tree one by one, you multiply 5 times 6, and you know right away there are 30 trees."
+        }
+      ],
+      "visual_prompt": "Animated close-up in warm lantern light on the veranda steps: Anandi kneels and uses a dry twig to draw 5 neat rows of 6 dots in the smooth ochre dust as Baba leans forward watching closely.",
+      "subshots": [
+        {
+          "image": "assets/scenes/scene_15.jpg",
+          "motion": "zoom_in_gentle",
+          "fraction": 0.28,
+          "sub_zone": "top_center",
+          "math_zone": null
+        },
+        {
+          "image": "assets/scenes/scene_15a.jpg",
+          "motion": "zoom_in_slow",
+          "fraction": 0.36,
+          "sub_zone": "top_right",
+          "math_zone": "bottom_right"
+        },
+        {
+          "image": "assets/scenes/scene_15b.jpg",
+          "motion": "zoom_out_warm",
+          "fraction": 0.36,
+          "sub_zone": "top_center",
+          "math_zone": "bottom_left"
+        }
+      ],
+      "math_cards": [
+        {
+          "equation": "5 rows × 6 trees = 30 trees",
+          "label": "West Chikoo Plot",
+          "start_frac": 0.3,
+          "end_frac": 0.96
+        }
+      ]
+    },
+    {
+      "id": "scene_16",
+      "type": "ken_burns",
+      "motion": "zoom_in_gentle",
+      "duration_sec": 22.82,
+      "music_mood": "evening_veranda",
+      "refs": [
+        "ref_four_sisters",
+        "ref_adults_teachers",
+        "ref_evening_veranda"
+      ],
+      "narration": [
+        {
+          "speaker": "Baba",
+          "text": "True enough. Now what about harvest time?"
+        },
+        {
+          "speaker": "Anandi",
+          "text": "Well, if each of those 30 trees gives about 4 baskets of chikoos, you multiply 30 times 4—around 120 baskets of fruit!"
+        },
+        {
+          "speaker": "Aai",
+          "text": "One hundred and twenty baskets! If we don't pick them quickly, the bats and squirrels will feast before we reach the market."
+        }
+      ],
+      "visual_prompt": "Storybook illustration in warm golden lantern light: Anandi tapping her chin thoughtfully just like Teacher Kulkarni while explaining with a bright smile, Baba stroking his chin intrigued, Aai raising her eyebrows in delighted surprise, with a soft dreamy thought-bubble vignette of baskets of chikoos.",
+      "subshots": [
+        {
+          "image": "assets/scenes/scene_16.jpg",
+          "motion": "zoom_in_gentle",
+          "fraction": 0.54,
+          "sub_zone": "top_left",
+          "math_zone": "upper_left_sky"
+        },
+        {
+          "image": "assets/scenes/scene_16b.jpg",
+          "motion": "zoom_in_slow",
+          "fraction": 0.46,
+          "sub_zone": "top_left",
+          "math_zone": "bottom_center"
+        }
+      ],
+      "math_cards": [
+        {
+          "equation": "30 trees × 4 baskets = 120 baskets",
+          "label": "Harvest Count",
+          "start_frac": 0.24,
+          "end_frac": 0.96
+        }
+      ]
+    },
+    {
+      "id": "scene_17",
+      "type": "ken_burns",
+      "motion": "pan_left_to_right",
+      "duration_sec": 22.13,
+      "music_mood": "evening_veranda",
+      "refs": [
+        "ref_four_sisters",
+        "ref_adults_teachers",
+        "ref_evening_veranda"
+      ],
+      "narration": [
+        {
+          "speaker": "Anandi",
+          "text": "One good picker fills about 15 baskets a day. If we hire 8 workers, 8 times 15 equals 120 baskets—so the whole plot gets picked in a single day!"
+        },
+        {
+          "speaker": "Baba",
+          "text": "Thirty trees, one hundred and twenty baskets, eight workers. No guessing, no running short of baskets, and no fruit left spoiling on the branches."
+        }
+      ],
+      "visual_prompt": "Warm lantern-lit veranda illustration: Baba letting out an admiring smile and tracing the numbers '5 x 6 = 30', '30 x 4 = 120', '8 x 15 = 120' in the dust with his thumb while smiling proudly at Aai, as Anandi beams.",
+      "subshots": [
+        {
+          "image": "assets/scenes/scene_17a.jpg",
+          "motion": "pan_left_to_right",
+          "fraction": 0.48,
+          "sub_zone": "top_right",
+          "math_zone": "bottom_center"
+        },
+        {
+          "image": "assets/scenes/scene_17.jpg",
+          "motion": "zoom_in_gentle",
+          "fraction": 0.52,
+          "sub_zone": "top_center",
+          "math_zone": "upper_left_sky"
+        }
+      ],
+      "math_cards": [
+        {
+          "equation": "8 workers × 15 baskets = 120 baskets",
+          "label": "One-Day Harvest",
+          "start_frac": 0.08,
+          "end_frac": 0.48
+        },
+        {
+          "equation": "5 × 6 = 30  •  30 × 4 = 120  •  8 × 15 = 120",
+          "label": "Anandi's Orchard Math",
+          "start_frac": 0.52,
+          "end_frac": 0.96
+        }
+      ]
+    },
+    {
+      "id": "scene_18",
+      "type": "clip",
+      "duration_sec": 23.3,
+      "music_mood": "evening_lullaby",
+      "refs": [
+        "ref_four_sisters",
+        "ref_adults_teachers",
+        "ref_evening_veranda"
+      ],
+      "narration": [
+        {
+          "speaker": "Aai",
+          "text": "Tomorrow, when you sit under that noisy banyan tree, listen extra closely. Your slate is already helping our orchard grow."
+        },
+        {
+          "speaker": "Narrator",
+          "text": "Anandi grinned, tucking her slate safely beside her pillow that night. Under the banyan tree, the lessons might sound like a joyful jumble—but out between the rows of chikoo trees, every number had a place."
+        }
+      ],
+      "visual_prompt": "Heartwarming animated ending: Aai tenderly pats Anandi's braid on the lantern-lit veranda, transitioning gently to cozy night inside the room where Anandi tucks her wooden slate beside her pillow with a peaceful smile, moonlight softly glowing over the chikoo trees outside the window.",
+      "subshots": [
+        {
+          "image": "assets/scenes/scene_18a.jpg",
+          "motion": "zoom_in_gentle",
+          "fraction": 0.42,
+          "sub_zone": "top_center",
+          "math_zone": null
+        },
+        {
+          "image": "assets/scenes/scene_18.jpg",
+          "motion": "zoom_in_slow",
+          "fraction": 0.58,
+          "sub_zone": "bottom_center",
+          "math_zone": null
+        }
+      ],
+      "math_cards": []
+    }
+  ],
+  "fps": 24,
+  "delivery_targets": {
+    "hq_master": "bordi_chikoo_storybook_hq_master_720p.mp4 (233.1 MB, YouTube master)",
+    "shareable_under20mb": "bordi_chikoo_storybook_under20mb_crisp_720p.mp4 (18.43 MB, 2-pass VBR, Frame-1 sharp)"
+  },
+  "actual_duration_sec": 375.93,
+  "total_scenes": 18,
+  "total_subshots": 28
+}

@@ -36,3 +36,16 @@ Antigravity automatically discovers skills located at `.agents/skills/<skill-nam
 - **Frontier Model Planning Mandate:** Phase 1 storyboarding and dense multi-shot breakdown use a frontier reasoning model (Pro tier) so pacing, eye-lines, and reaction cuts are planned cinematically.
 - **Principled Override Authority:** Hard technical invariants (Tier 1) are separated from creative/workflow baselines (Tier 2), which the agent may override whenever a story benefits from a better approach.
 - **Cross-Conversation Learning:** When you verify that a new technique or fix works better, the agent updates `SKILL.md` and `references/lessons-learned.md` (and can commit/push to your fork) so future stories inherit the upgrade automatically.
+
+## Included Projects
+
+### *Anandi & Chikoo Orchards* — Episode 1: *Under the Banyan, Between the Trees* (`projects/bordi-chikoo-storybook/`)
+Complete, self-contained project package ready to tweak/re-render Episode 1 or launch Episode 2 from any local or cloud conversation:
+- [HANDOFF.md](./projects/bordi-chikoo-storybook/HANDOFF.md) — Status, finished video links, and quick-start commands
+- [STORYBOARD.md](./projects/bordi-chikoo-storybook/STORYBOARD.md) & [storyboard.json](./projects/bordi-chikoo-storybook/storyboard.json) — 18 scenes / 28 active sub-shots, narration, math overlays, and caption placement zones
+- [production_bible.md](./projects/bordi-chikoo-storybook/production_bible.md) — Visual style, late-1960s Bordi details, cast voices, and revision log
+- [LESSONS_LEARNED.md](./projects/bordi-chikoo-storybook/LESSONS_LEARNED.md) — Project-specific running lessons log
+- `assets/references/` — All **8** character & setting reference sheets (including split `ref_parents_only.jpg` & `ref_teachers_only.jpg`)
+- `assets/scenes/` — All **28** active finalized scene illustrations (`< 750 KB` each) + `layout_zones.json`
+- `assets/audio/` — `timings.json`, calibrated `scene_01.mp3..scene_18.mp3` (~158 WPM, `en-IN`), and `bgm_morning_raga.mp3` (Lyria 3.5)
+- `scripts/` — Ready-to-run project scripts (`render_storybook.py` works offline using the bundled `.mp3` files!)
