@@ -1,0 +1,224 @@
+{
+  "scene_v01": {
+    "wav": "assets/audio/scene_v01.wav",
+    "duration_sec": 15.89,
+    "lines": [
+      {
+        "speaker": "Narrator",
+        "text": "In nineteen-sixties Bordi, the veranda bloomed with marigolds. Aai sat on a flower swing at her baby shower, her tummy round as a pumpkin. From the guessing plate, she picked the barfi.",
+        "start": 1.6,
+        "end": 13.77
+      },
+      {
+        "speaker": "Bindi",
+        "text": "A sister!",
+        "start": 14.32,
+        "end": 15.24
+      }
+    ]
+  },
+  "scene_v02": {
+    "wav": "assets/audio/scene_v02.wav",
+    "duration_sec": 9.78,
+    "lines": [
+      {
+        "speaker": "Narrator",
+        "text": "Everyone had a name. Bindi wanted Chikoo. Chinti wanted Minti, because it rhymed. And Kunti just patted the tummy and said, \"Baby.\"",
+        "start": 0.45,
+        "end": 9.13
+      }
+    ]
+  },
+  "scene_v03": {
+    "wav": "assets/audio/scene_v03.wav",
+    "duration_sec": 9.1,
+    "lines": [
+      {
+        "speaker": "Anandi",
+        "text": "Let's call her Maya, like our cousin in the city.",
+        "start": 0.45,
+        "end": 4.24
+      },
+      {
+        "speaker": "Narrator",
+        "text": "Inside, someone kicked. The baby had voted!",
+        "start": 4.79,
+        "end": 8.45
+      }
+    ]
+  },
+  "scene_v04": {
+    "wav": "assets/audio/scene_v04.wav",
+    "duration_sec": 10.5,
+    "lines": [
+      {
+        "speaker": "Narrator",
+        "text": "Every month, Chinti and Kunti tied a knot in a string around Aai's tummy, until Kunti's arms couldn't reach at all.",
+        "start": 0.45,
+        "end": 9.85
+      }
+    ]
+  },
+  "scene_v05a": {
+    "wav": "assets/audio/scene_v05a.wav",
+    "duration_sec": 7.66,
+    "lines": [
+      {
+        "speaker": "Narrator",
+        "text": "One moonlit night, the bullock cart creaked down the coast road to the hospital in Dahanu.",
+        "start": 0.45,
+        "end": 7.01
+      }
+    ]
+  },
+  "scene_v05b": {
+    "wav": "assets/audio/scene_v05b.wav",
+    "duration_sec": 9.71,
+    "lines": [
+      {
+        "speaker": "Narrator",
+        "text": "By morning, there she was: tiny Maya, with fingers like jasmine buds. \"I'm the big sister now,\" Kunti whispered.",
+        "start": 0.45,
+        "end": 9.06
+      }
+    ]
+  },
+  "scene_v06a": {
+    "wav": "assets/audio/scene_v06a.wav",
+    "duration_sec": 7.56,
+    "lines": [
+      {
+        "speaker": "Narrator",
+        "text": "While Aai rested, the girls helped Baba load the cart for their move to a new orchard...",
+        "start": 0.45,
+        "end": 6.91
+      }
+    ]
+  },
+  "scene_v06b": {
+    "wav": "assets/audio/scene_v06b.wav",
+    "duration_sec": 5.02,
+    "lines": [
+      {
+        "speaker": "Narrator",
+        "text": "...and slept three nights in a tent beneath the stars.",
+        "start": 0.45,
+        "end": 4.37
+      }
+    ]
+  },
+  "scene_v07": {
+    "wav": "assets/audio/scene_v07.wav",
+    "duration_sec": 7.47,
+    "lines": [
+      {
+        "speaker": "Narrator",
+        "text": "On moving day, another cart jingled up the lane. Aai and baby Maya, just in time!",
+        "start": 0.45,
+        "end": 6.82
+      }
+    ]
+  },
+  "scene_v08": {
+    "wav": "assets/audio/scene_v08.wav",
+    "duration_sec": 10.84,
+    "lines": [
+      {
+        "speaker": "Narrator",
+        "text": "Their new land was bare, and shaped like a triangle.",
+        "start": 0.45,
+        "end": 4.25
+      },
+      {
+        "speaker": "Baba",
+        "text": "A triangle orchard. Hmm.",
+        "start": 4.8,
+        "end": 7.4
+      },
+      {
+        "speaker": "Anandi",
+        "text": "It's easy. We can do it!",
+        "start": 7.95,
+        "end": 10.18
+      }
+    ]
+  },
+  "scene_v09": {
+    "wav": "assets/audio/scene_v09.wav",
+    "duration_sec": 13.87,
+    "lines": [
+      {
+        "speaker": "Narrator",
+        "text": "They planted one sapling at the tip, two in the next row, three in the next, all the way to twelve.",
+        "start": 0.45,
+        "end": 8.42
+      },
+      {
+        "speaker": "Bindi",
+        "text": "Forty-one, forty-two... wait, did I count that one?",
+        "start": 8.97,
+        "end": 13.22
+      }
+    ]
+  },
+  "scene_v10": {
+    "wav": "assets/audio/scene_v10.wav",
+    "duration_sec": 7.58,
+    "lines": [
+      {
+        "speaker": "Anandi",
+        "text": "Multiplication needs equal rows, but every row here is different. Leo and Maya taught me a trick.",
+        "start": 0.45,
+        "end": 6.93
+      }
+    ]
+  },
+  "scene_v11": {
+    "wav": "assets/audio/scene_v11.wav",
+    "duration_sec": 8.8,
+    "lines": [
+      {
+        "speaker": "Anandi",
+        "text": "Twelve and one make thirteen. Eleven and two make thirteen. Now every row is thirteen!",
+        "start": 1.9,
+        "end": 7.6
+      }
+    ]
+  },
+  "scene_v12": {
+    "wav": "assets/audio/scene_v12.wav",
+    "duration_sec": 12.09,
+    "lines": [
+      {
+        "speaker": "Anandi",
+        "text": "Twelve rows of thirteen is one hundred fifty-six. Half of that is seventy-eight!",
+        "start": 0.45,
+        "end": 5.61
+      },
+      {
+        "speaker": "Baba",
+        "text": "Seventy-eight saplings!",
+        "start": 6.16,
+        "end": 7.86
+      },
+      {
+        "speaker": "Aai",
+        "text": "Your slate is helping our orchard grow again.",
+        "start": 8.41,
+        "end": 11.44
+      }
+    ]
+  },
+  "scene_v13": {
+    "wav": "assets/audio/scene_v13.wav",
+    "duration_sec": 9.13,
+    "lines": [
+      {
+        "speaker": "Narrator",
+        "text": "That night, Anandi whispered to her baby sister, \"One day, I'll teach you the trick too.\"",
+        "start": 0.45,
+        "end": 6.53
+      }
+    ]
+  }
+}

@@ -28,8 +28,21 @@ V1 baby shower · V2 names · V3 Anandi suggests Maya · V4 knotted string · V5
 ## Milestone log
 - [x] Story and video script approved
 - [x] Project folder created, Episode 1 references and scripts copied
-- [ ] New reference sheets generated → user sign-off
-- [ ] Scenes V1–V5 generated → review, then the remaining scenes
-- [ ] TTS, WPM calibration and audio QA; BGM (reuse Episode 1 raga, or a new lullaby-style score)
-- [ ] Procedural flip animation, render, 2-pass VBR, QA
-- [ ] Drive upload, HANDOFF and skill updates
+- [x] New reference sheets generated → user sign-off (pregnant Aai, baby Maya, aerial triangle plot, bullock cart)
+- [x] Scenes V1–V5 generated → reviewed ("Looks good"), then the remaining scenes (14 illustrated scenes total)
+- [x] TTS (solo per-turn, ~158 WPM) → 145.0s total; Flash transcript audit passed (all lines complete, speaker order correct); BGM reuses Episode 1 morning raga
+- [x] Procedural flip animation (`scripts/flip_animation.py`), render, 2-pass VBR → 18.30 MB, 720p, 2:25; contact-sheet QA passed
+- [x] Drive upload: folder `1ziC2ymhTZ-T5W2PCuzEIsR0LnsZE2Hhb` (inside project folder). <20MB `1wCwOe855uROD4zNYNw8gU6IPor9NoDmO`, HQ master `1BNs13ZTdO_B3LUTrKZJlHie4vbIlU_v3`. Use `gdrive mutate update <ID>` for re-renders.
+- [ ] User feedback on the video
+- [ ] Printable picture book (11×8.5 landscape, fuller 16-spread STORY.md text; may need extra book-only illustrations)
+
+## Rebuild ($0)
+`python3 scripts/render_storybook.py --scenes all` (uses committed scene JPEGs, scene MP3s and timings.json; WAVs are gitignored, and the renderer falls back to the MP3s).
+Audio QA: `python3 scripts/audit_audio_ep2.py`. Flip preview: `python3 scripts/flip_animation.py /tmp/flip`.
+
+## Lessons (Episode 2)
+- Triangle plot: a ground-level view reads as a road; use an aerial or elevated view.
+- To show Aai changed (pregnant/postpartum) while the parents sheet contains her: "EXACTLY N people" + "use ONLY Baba from that sheet".
+- Chain the planted-plot scenes to one anchor image (v09 → v10/v13, v10 → v12) for a consistent orchard.
+- Math beat as a zero-cost Pillow animation on a blurred story background, with captions at the bottom so they never cover the panel.
+- Short 2–3 min target: 15 shots at ~158 WPM gave 2:25.

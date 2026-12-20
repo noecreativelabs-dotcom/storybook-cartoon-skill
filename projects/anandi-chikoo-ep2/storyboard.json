@@ -1,0 +1,118 @@
+{
+  "title": "Twelve Rows for Baby Maya",
+  "subtitle": "Anandi & Chikoo Orchards \u2022 Episode 2",
+  "scenes": [
+    {
+      "id": "scene_v01",
+      "motion": "zoom_in_slow",
+      "narration": [
+        {"speaker": "Narrator", "text": "In nineteen-sixties Bordi, the veranda bloomed with marigolds. Aai sat on a flower swing at her baby shower, her tummy round as a pumpkin. From the guessing plate, she picked the barfi."},
+        {"speaker": "Bindi", "text": "A sister!"}
+      ]
+    },
+    {
+      "id": "scene_v02",
+      "motion": "pan_left_to_right",
+      "narration": [
+        {"speaker": "Narrator", "text": "Everyone had a name. Bindi wanted Chikoo. Chinti wanted Minti, because it rhymed. And Kunti just patted the tummy and said, \"Baby.\""}
+      ]
+    },
+    {
+      "id": "scene_v03",
+      "motion": "zoom_in_gentle",
+      "narration": [
+        {"speaker": "Anandi", "text": "Let's call her Maya, like our cousin in the city."},
+        {"speaker": "Narrator", "text": "Inside, someone kicked. The baby had voted!"}
+      ]
+    },
+    {
+      "id": "scene_v04",
+      "motion": "zoom_in_gentle",
+      "narration": [
+        {"speaker": "Narrator", "text": "Every month, Chinti and Kunti tied a knot in a string around Aai's tummy, until Kunti's arms couldn't reach at all."}
+      ]
+    },
+    {
+      "id": "scene_v05a",
+      "motion": "pan_left_to_right",
+      "narration": [
+        {"speaker": "Narrator", "text": "One moonlit night, the bullock cart creaked down the coast road to the hospital in Dahanu."}
+      ]
+    },
+    {
+      "id": "scene_v05b",
+      "motion": "zoom_in_slow",
+      "narration": [
+        {"speaker": "Narrator", "text": "By morning, there she was: tiny Maya, with fingers like jasmine buds. \"I'm the big sister now,\" Kunti whispered."}
+      ]
+    },
+    {
+      "id": "scene_v06a",
+      "motion": "pan_right",
+      "narration": [
+        {"speaker": "Narrator", "text": "While Aai rested, the girls helped Baba load the cart for their move to a new orchard..."}
+      ]
+    },
+    {
+      "id": "scene_v06b",
+      "motion": "zoom_in_slow",
+      "narration": [
+        {"speaker": "Narrator", "text": "...and slept three nights in a tent beneath the stars."}
+      ]
+    },
+    {
+      "id": "scene_v07",
+      "motion": "pan_left_to_right",
+      "narration": [
+        {"speaker": "Narrator", "text": "On moving day, another cart jingled up the lane. Aai and baby Maya, just in time!"}
+      ]
+    },
+    {
+      "id": "scene_v08",
+      "motion": "pan_down_reveal",
+      "narration": [
+        {"speaker": "Narrator", "text": "Their new land was bare, and shaped like a triangle."},
+        {"speaker": "Baba", "text": "A triangle orchard. Hmm."},
+        {"speaker": "Anandi", "text": "It's easy. We can do it!"}
+      ]
+    },
+    {
+      "id": "scene_v09",
+      "motion": "zoom_out_warm",
+      "narration": [
+        {"speaker": "Narrator", "text": "They planted one sapling at the tip, two in the next row, three in the next, all the way to twelve."},
+        {"speaker": "Bindi", "text": "Forty-one, forty-two... wait, did I count that one?"}
+      ]
+    },
+    {
+      "id": "scene_v10",
+      "motion": "zoom_in_gentle",
+      "narration": [
+        {"speaker": "Anandi", "text": "Multiplication needs equal rows, but every row here is different. Leo and Maya taught me a trick."}
+      ]
+    },
+    {
+      "id": "scene_v11",
+      "motion": "procedural_flip",
+      "narration": [
+        {"speaker": "Anandi", "text": "Twelve and one make thirteen. Eleven and two make thirteen. Now every row is thirteen!"}
+      ]
+    },
+    {
+      "id": "scene_v12",
+      "motion": "zoom_out_warm",
+      "narration": [
+        {"speaker": "Anandi", "text": "Twelve rows of thirteen is one hundred fifty-six. Half of that is seventy-eight!"},
+        {"speaker": "Baba", "text": "Seventy-eight saplings!"},
+        {"speaker": "Aai", "text": "Your slate is helping our orchard grow again."}
+      ]
+    },
+    {
+      "id": "scene_v13",
+      "motion": "zoom_in_slow",
+      "narration": [
+        {"speaker": "Narrator", "text": "That night, Anandi whispered to her baby sister, \"One day, I'll teach you the trick too.\""}
+      ]
+    }
+  ]
+}

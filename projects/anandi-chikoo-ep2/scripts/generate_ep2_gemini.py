@@ -91,6 +91,11 @@ SCALE = (
     "Chinti coral-pink frock + short hair with coral clip; Kunti light-green sleeveless frock + curly top-knot with yellow thread. "
 )
 
+POSTPARTUM = (
+    "AFTER THE BIRTH: Aai is NO LONGER pregnant — flat, normal tummy, everyday terracotta-and-gold cotton sari, same face, low bun with white mogra flowers, maroon bindi. "
+    "Baby Maya is a TINY newborn (smaller than toddler Kunti's torso) swaddled in soft white cotton with a fuzz of black hair. "
+)
+
 SCENE_SPECS: dict = {
     "scene_v01": {
         "refs": ["ref_pregnant_aai.jpg", "ref_four_sisters.jpg", "ref_evening_veranda.jpg"],
@@ -147,7 +152,100 @@ SCENE_SPECS: dict = {
             "Small figures in a big moonlit landscape, calm and tender, deep indigo and silver palette with warm lantern glow."
         ),
     },
+    "scene_v05b": {
+        "refs": ["ref_baby_maya.jpg", "ref_four_sisters.jpg"],
+        "prompt": SCALE + POSTPARTUM + (
+            "Soft MORNING light in a simple late-1960s small-town cottage hospital room: lime-washed walls, a tall wooden-shuttered window with sunlight streaming in, "
+            "an iron-frame hospital bed with white sheets, a small enamel jug on a wooden side table. "
+            "Aai sits up in the bed against pillows in her terracotta sari, tenderly holding newborn baby Maya (tiny swaddled newborn in white cloth, fuzz of black hair, red wrist thread, from ref_baby_maya.jpg). "
+            "The four sisters crowd lovingly at the bedside leaning in, melting with wonder: Anandi and Bindi on the right side, Chinti (coral) gently laying a white knotted cotton string beside the baby to compare length, "
+            "and toddler Kunti (light-green) standing on tiptoe at the bed edge pointing proudly at her own chest ('I'm the big sister now'). "
+            "EXACTLY 6 people: Aai, baby Maya, 4 sisters. No doctors, no Baba."
+        ),
+    },
+    "scene_v06a": {
+        "refs": ["ref_bullock_cart.jpg", "ref_four_sisters.jpg", "ref_parents_only.jpg"],
+        "prompt": SCALE + (
+            "Bright busy late-morning in front of the family's Bordi village house (tiled roof, wooden pillars, red-earth yard, chikoo trees). "
+            "The bullock cart from ref_bullock_cart.jpg is parked in the yard (bullocks resting under a tree), half-loaded with rolled cotton mattresses, brass pots, and a tall wooden almari cupboard tied with rope. "
+            "Baba (ONLY Baba from ref_parents_only.jpg: mustache, off-white kurta, white dhoti, striped gamcha — do NOT draw Aai, she is at the hospital) lifts a wooden trunk onto the cart. "
+            "Anandi (mustard) hands up a shiny brass pot; Bindi (sky-blue) drags a rolled mattress; Chinti (coral) carries Anandi's wooden-framed slate; "
+            "toddler Kunti (light-green) solemnly carries a small knotted cloth bundle of pebbles with both hands. EXACTLY 5 people: Baba and 4 sisters."
+        ),
+    },
+    "scene_v06b": {
+        "refs": ["ref_four_sisters.jpg", "ref_chikoo_orchard.jpg"],
+        "prompt": SCALE + (
+            "NIGHT under a sky full of stars and the Milky Way. A simple canvas sheet is strung over a rope between two chikoo tree trunks in the family orchard to make a small A-frame tent, "
+            "with a woven mat and quilts inside and a low kerosene lantern glowing warmly at the entrance. "
+            "The four sisters lie inside on their tummies peeking out at the stars: Anandi pointing up and counting stars, Chinti looking up in wonder, Kunti cuddled between them, "
+            "and Bindi (sky-blue) fast asleep with her head resting comically on Chinti's foot. EXACTLY 4 children, no adults. Cozy, calm, deep blue and amber palette."
+        ),
+    },
+    "scene_v07": {
+        "refs": ["ref_bullock_cart.jpg", "ref_baby_maya.jpg", "ref_four_sisters.jpg", "ref_parents_only.jpg"],
+        "prompt": SCALE + POSTPARTUM + (
+            "Golden early MORNING on the red-earth Bordi lane in front of the house. On the left, the family's bullock cart from ref_bullock_cart.jpg is fully loaded and tied with ropes (mattresses, almari, brass pots), "
+            "with Baba (mustache, off-white kurta, striped gamcha) standing beside it pulling the last rope tight and turning to look, smiling broadly. "
+            "On the right, a SECOND smaller bullock cart with one bullock jingles up the lane, driven by an old village man in a white cap; sitting on a quilt in the back is Aai (terracotta sari, not pregnant) holding swaddled newborn Maya and laughing. "
+            "In the middle, the four sisters run joyfully toward Aai's cart with arms outstretched. "
+            "EXACTLY ONE Aai (only in the second cart), ONE Baba, ONE baby, four sisters, one old cart driver."
+        ),
+    },
+    "scene_v08": {
+        "refs": ["ref_triangle_plot.jpg", "ref_four_sisters.jpg", "ref_baby_maya.jpg", "ref_parents_only.jpg"],
+        "prompt": SCALE + POSTPARTUM + (
+            "Mid-morning arrival at the NEW land. Camera slightly elevated behind the family, looking over the low grey laterite stone wall that forms the wide base of the bare red-earth triangular plot "
+            "from ref_triangle_plot.jpg: the plot clearly NARROWS to a pointed tip in the distance, with the casuarina-lined road along its left edge and the small reed-lined stream along its right edge. "
+            "Inside the triangle: completely bare red earth, a few rocks, and one curious black crow on a rock. "
+            "In the foreground standing at the wall: Baba scratching his head looking puzzled; Aai (terracotta sari, not pregnant) holding swaddled baby Maya; "
+            "Anandi (mustard) with one fist raised confidently, grinning ('We can do it!'); Bindi, Chinti and Kunti beside her raising fists too. "
+            "The loaded bullock cart is parked on the road at the left edge of frame. EXACTLY ONE Aai, ONE Baba, ONE baby, four sisters."
+        ),
+    },
+    "scene_v09": {
+        "refs": ["ref_triangle_plot.jpg", "ref_four_sisters.jpg", "ref_baby_maya.jpg", "ref_parents_only.jpg"],
+        "prompt": SCALE + POSTPARTUM + (
+            "Early MONSOON planting day on the triangular plot from ref_triangle_plot.jpg, soft grey-gold clouds, damp dark-red earth, a light drizzle sparkle. "
+            "Camera elevated three-quarter view so the triangle shape reads: near the pointed tip there is a single small chikoo sapling, then rows of knee-high young chikoo saplings (small, thin stems with a few glossy leaves, NOT big trees) "
+            "get longer row by row as the plot widens toward the stone wall in the foreground; the last foreground row is still being planted. "
+            "Baba digs a pit with a hoe; Aai (terracotta sari, not pregnant) passes a sapling while baby Maya is tied snugly in a cloth sling on her back; "
+            "Anandi presses soil around a sapling; Chinti and Kunti stretch the white knotted cotton string between two saplings to measure the gap; "
+            "Bindi (sky-blue) stands pointing at saplings counting on her fingers with a comically confused face, tongue out. "
+            "EXACTLY ONE Aai, ONE Baba, ONE baby, four sisters."
+        ),
+    },
+    "scene_v10": {
+        "refs": ["scene:scene_v09.jpg", "ref_four_sisters.jpg", "ref_parents_only.jpg"],
+        "prompt": SCALE + POSTPARTUM + (
+            "Same planted triangle orchard as the anchor image scene_v09.jpg (rows of knee-high chikoo saplings behind), late afternoon after the rain, golden light. "
+            "Eye-level medium shot: 8-year-old Anandi (mustard parkar-polka, red-ribbon braid) kneels at the edge of the plot holding a dry twig over a smoothed, flat, BLANK patch of reddish dust in the lower-center foreground "
+            "(NOTHING drawn in the dust yet — keep that patch completely empty and evenly lit). She looks up and explains brightly to Baba, who crouches on his heels opposite her, interested, "
+            "and Bindi, who leans over curiously. EXACTLY 3 people: Anandi, Baba, Bindi."
+        ),
+    },
+    "scene_v12": {
+        "refs": ["scene:scene_v10.jpg", "ref_baby_maya.jpg", "ref_four_sisters.jpg"],
+        "prompt": SCALE + POSTPARTUM + (
+            "Same place and light as anchor scene_v10.jpg, joyful celebration moment. Wider shot: Baba stands with both arms thrown wide in delighted amazement, laughing; "
+            "Aai (terracotta sari, not pregnant) stands beside him gently rocking swaddled baby Maya and smiling proudly at Anandi; "
+            "Anandi still kneels by the dust patch holding her twig, beaming; Bindi, Chinti and Kunti hop and cheer around her. "
+            "The rows of young chikoo saplings stretch behind them to the triangle's tip. The dust patch shows only faint smoothed lines, no numbers or letters. "
+            "EXACTLY ONE Aai, ONE Baba, ONE baby, four sisters."
+        ),
+    },
+    "scene_v13": {
+        "refs": ["scene:scene_v09.jpg", "ref_baby_maya.jpg", "ref_four_sisters.jpg"],
+        "prompt": SCALE + POSTPARTUM + (
+            "Peaceful NIGHT ending under a vast starry sky with a crescent moon. At the edge of the triangle orchard (rows of small young chikoo saplings silhouetted in silver moonlight stretching toward the pointed tip), "
+            "the family lies together on woven mats and quilts on the ground. Aai lies on her side with swaddled baby Maya between her and Anandi; "
+            "Anandi (mustard, red-ribbon braid) lies facing the baby, whispering to her with a tender smile, her wooden slate tucked beside her pillow. "
+            "Bindi, Chinti and Kunti are asleep curled up nearby; Baba sits at the end of the mat, half-reclined, smiling up at the stars. A low lantern glows softly. "
+            "EXACTLY ONE Aai, ONE Baba, ONE baby, four sisters. Deep indigo, silver and warm amber, very calm."
+        ),
+    },
 }
+
 
 
 def load_api_key() -> str:

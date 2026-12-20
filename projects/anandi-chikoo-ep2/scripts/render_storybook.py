@@ -34,46 +34,13 @@ W, H = 1280, 720
 FPS = 24
 
 # Dynamic multi-shot visual splits (fractions of scene duration timed to narration beats)
-SUBSHOT_PLANS = {
-    "scene_06": [("scene_06a.jpg", "zoom_in_gentle", 0.45), ("scene_06b.jpg", "zoom_in_gentle", 0.55)],
-    "scene_07": [("scene_07a.jpg", "zoom_in_gentle", 0.48), ("scene_07b.jpg", "zoom_in_gentle", 0.52)],
-    "scene_08": [
-        ("scene_08a.jpg", "zoom_in_gentle", 0.44),
-        ("scene_08b.jpg", "zoom_in_gentle", 0.56),
-    ],
-    "scene_12": [
-        ("scene_12.jpg", "zoom_in_gentle", 0.32),
-        ("scene_12b.jpg", "zoom_in_slow", 0.32),
-        ("scene_12c.jpg", "zoom_in_gentle", 0.36),
-    ],
-    "scene_15": [
-        ("scene_15.jpg", "zoom_in_gentle", 0.28),
-        ("scene_15a.jpg", "zoom_in_slow", 0.36),
-        ("scene_15b.jpg", "zoom_out_warm", 0.36),
-    ],
-    "scene_16": [
-        ("scene_16.jpg", "zoom_in_gentle", 0.54),
-        ("scene_16b.jpg", "zoom_in_slow", 0.46),
-    ],
-    "scene_17": [
-        ("scene_17a.jpg", "pan_left_to_right", 0.48),
-        ("scene_17.jpg", "zoom_in_gentle", 0.52),
-    ],
-    "scene_18": [
-        ("scene_18a.jpg", "zoom_in_gentle", 0.42),
-        ("scene_18.jpg", "zoom_in_slow", 0.58),
-    ],
-}
+SUBSHOT_PLANS: dict = {}  # Ep2: every beat is its own storyboard scene (v05a/v05b, v06a/v06b)
 
-# Crisp wooden-framed chalkboard slate math cards timed to the story's multiplication beats
+# Crisp wooden-framed chalkboard slate math cards timed to the story's math beats
 MATH_SLATE_CARDS = {
-    "scene_07": [("3 × 5 = ?", "Middle Class Sum", 0.30, 0.92)],
-    "scene_08": [("3 × 5 = 15", "Bindi's Row", 0.52, 0.95)],
-    "scene_15": [("5 rows × 6 trees = 30 trees", "West Chikoo Plot", 0.30, 0.96)],
-    "scene_16": [("30 trees × 4 baskets = 120 baskets", "Harvest Count", 0.24, 0.96)],
-    "scene_17": [
-        ("8 workers × 15 baskets = 120 baskets", "One-Day Harvest", 0.08, 0.48),
-        ("5 × 6 = 30  •  30 × 4 = 120  •  8 × 15 = 120", "Anandi's Orchard Math", 0.52, 0.96),
+    "scene_v12": [
+        ("12 rows × 13 = 156", "Anandi's Slate", 0.04, 0.46),
+        ("156 ÷ 2 = 78 saplings", "Half of the flipped rows", 0.48, 0.97),
     ],
 }
 
@@ -274,7 +241,7 @@ def get_subshot_schedule(sid: str, default_motion: str, dur: float) -> list[tupl
             shots.append((SCENES_DIR / img_name, mot, t0, t1, f_cnt))
         return shots
 
-    mot = "zoom_in_slow" if sid == "scene_01" else ("pan_left_to_right" if sid == "scene_02" else default_motion)
+    mot = default_motion
     return [(SCENES_DIR / f"{sid}.jpg", mot, 0.0, dur, total_frames)]
 
 
@@ -283,6 +250,7 @@ def render_visual_track(
     sid: str,
     shots: list[tuple[Path, str, float, float, int]],
     out_mp4: Path,
+    timing: dict | None = None,
 ):
     """Render single-shot or multi-subshot silky sub-pixel base video (with gentle cross-dissolve on scene_18)."""
     cmd = [
@@ -295,6 +263,18 @@ def render_visual_track(
     ]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
     assert proc.stdin is not None
+
+    if shots and shots[0][1] == "procedural_flip":
+        import flip_animation
+        dur = shots[0][3]
+        for fr in flip_animation.iter_frames(dur, (timing or {}).get("lines", []), SCENES_DIR / "scene_v10.jpg", fps=FPS):
+            proc.stdin.write(fr.tobytes())
+        proc.stdin.close()
+        err = proc.stderr.read() if proc.stderr else b""
+        proc.wait()
+        if proc.returncode != 0:
+            raise RuntimeError(f"ffmpeg failed on {sid}: {err.decode(errors='ignore')[-400:]}")
+        return
 
     loaded = [(Image.open(p).convert("RGB"), mot, f_cnt) for p, mot, _, _, f_cnt in shots]
     dissolve_frames = 10 if (sid == "scene_18" and len(loaded) > 1) else 0
@@ -349,15 +329,18 @@ def render_scene_worker(args_tuple) -> tuple[str, Path, float]:
     base_mp4 = tmp_dir / f"{sid}_base.mp4"
 
     shots = get_subshot_schedule(sid, scene.get("motion", "zoom_in_gentle"), dur)
-    render_visual_track(ffmpeg_bin, sid, shots, base_mp4)
+    render_visual_track(ffmpeg_bin, sid, shots, base_mp4, timing)
 
     # Resolve smart non-occluding (sub_zone, math_zone) for each subshot in this scene
     m_cards = MATH_SLATE_CARDS.get(sid, [])
     subshot_zones: list[tuple[float, float, str, str | None]] = []
     for img_path, _, st0, st1, _ in shots:
         has_math = any(not (mc[3] * dur <= st0 + 0.15 or mc[2] * dur >= st1 - 0.15) for mc in m_cards)
-        has_title = (sid == "scene_01" and st0 < 5.7)
-        sz, mz = sl.get_zones_for_subshot(img_path, has_math=has_math, has_top_title=has_title)
+        has_title = (sid == "scene_v01" and st0 < 5.7)
+        if scene.get("motion") == "procedural_flip":
+            sz, mz = "bottom_center", None  # panel occupies the top; captions sit below it
+        else:
+            sz, mz = sl.get_zones_for_subshot(img_path, has_math=has_math, has_top_title=has_title)
         subshot_zones.append((st0, st1, sz, mz))
 
     overlay_inputs = ["-i", str(base_mp4), "-i", str(audio_path)]
@@ -365,7 +348,7 @@ def render_scene_worker(args_tuple) -> tuple[str, Path, float]:
     cur_v = "[0:v]"
     in_idx = 2
 
-    if sid == "scene_01":
+    if sid == "scene_v01":
         title_png = tmp_dir / "title_overlay.png"
         make_title_overlay(storyboard["title"], storyboard["subtitle"], title_png)
         overlay_inputs.extend(["-loop", "1", "-i", str(title_png)])
@@ -459,7 +442,7 @@ def stitch_scenes(ffmpeg_bin: str, scene_mp4s: list[Path], durations: list[float
     concat_list = out_mp4.parent / "_concat_list.txt"
     concat_list.write_text("\n".join(f"file '{p.resolve()}'" for p in scene_mp4s) + "\n", encoding="utf-8")
     raw_concat = out_mp4.parent / "_raw_concat.mp4"
-    hq_master = out_mp4.parent / "bordi_chikoo_storybook_hq_master_720p.mp4"
+    hq_master = out_mp4.parent / "twelve_rows_baby_maya_hq_master_720p.mp4"
     try:
         subprocess.run(
             [ffmpeg_bin, "-y", "-f", "concat", "-safe", "0", "-i", str(concat_list), "-c", "copy", str(raw_concat)],
@@ -551,7 +534,7 @@ def main():
         lo, hi = [int(x) for x in args.scenes.split("-")]
         selected = storyboard["scenes"][lo - 1 : hi]
 
-    out_path = Path(args.out) if args.out else OUTPUT_DIR / "bordi_chikoo_storybook_under20mb_crisp_720p.mp4"
+    out_path = Path(args.out) if args.out else OUTPUT_DIR / "twelve_rows_baby_maya_under20mb_720p.mp4"
 
     with tempfile.TemporaryDirectory() as td:
         jobs = [(ffmpeg_bin, s, timings[s["id"]], td, storyboard) for s in selected]
@@ -566,7 +549,7 @@ def main():
 
         ordered_mp4s = [results[s["id"]][0] for s in selected]
         ordered_durs = [results[s["id"]][1] for s in selected]
-        print(f"Stitching {len(ordered_mp4s)} scenes with sidechain-ducked morning raga BGM...", flush=True)
+        print(f"Stitching {len(ordered_mp4s)} scenes with sidechain-ducked Ep1 morning raga BGM...", flush=True)
         stitch_scenes(ffmpeg_bin, ordered_mp4s, ordered_durs, out_path)
 
 
